@@ -30,18 +30,9 @@ export function CartDrawer() {
   function removeRobe(id: RobeId) { update((c) => ({ robes: c.robes.filter((x) => x !== id) })); }
   function changePb(delta: number) { update((c) => ({ powerbanks: c.powerbanks + delta })); }
 
-  async function checkout() {
+  function checkout() {
     setBusy(true); setErr("");
-    track("begin_checkout", priced?.total);
-    try {
-      const r = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cart) });
-      const j = await r.json();
-      if (!r.ok || !j.url) throw new Error(j.error || "Erreur");
-      location.href = j.url;
-    } catch (e) {
-      setErr((e as Error).message);
-      setBusy(false);
-    }
+    location.href = "/paiement";
   }
 
   const gifts = priced?.lines.filter((l) => l.kind === "gift") ?? [];

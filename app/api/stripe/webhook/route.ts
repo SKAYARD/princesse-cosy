@@ -31,6 +31,9 @@ export async function POST(req: NextRequest) {
     if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
       const s = event.data.object as Stripe.Checkout.Session;
       if (s.payment_status === "paid") await createOrder(s);
+    } else if (event.type === "payment_intent.succeeded") {
+      const pi = event.data.object as Stripe.PaymentIntent;
+      if (pi.metadata?.source === "site") await createOrderFromIntent(pi);
     } else if (event.type === "checkout.session.async_payment_failed") {
       // Paiement différé refusé : rien à créer.
     } else if (event.type === "charge.refunded") {
@@ -47,6 +50,56 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Erreur de traitement" }, { status: 500 });
   }
   return NextResponse.json({ received: true });
+}
+
+/** Commande issue de la page de paiement intégrée (/paiement). */
+async function createOrderFromIntent(intent: Stripe.PaymentIntent) {
+  const q = sql();
+  const existing = (await q.query("SELECT id FROM orders WHERE stripe_session_id = $1 OR stripe_payment_intent = $1", [intent.id])) as unknown[];
+  if (existing.length) return;
+  const pi = await stripe().paymentIntents.retrieve(intent.id, { expand: ["latest_charge"] });
+  if (pi.status !== "succeeded") return;
+
+  let cart;
+  try { cart = normalizeCart(JSON.parse(pi.metadata?.cart || "{}")); } catch { cart = null; }
+  const priced = cart ? priceCart(cart) : null;
+  const items = priced
+    ? priced.lines.map((l) => ({ sku: l.sku, name: l.name, description: l.description, quantity: l.quantity, unitAmount: l.unitAmount, kind: l.kind }))
+    : [{ sku: "", name: pi.description || "Commande", quantity: 1, unitAmount: pi.amount, kind: "robe" }];
+
+  const charge = pi.latest_charge && typeof pi.latest_charge !== "string" ? pi.latest_charge : null;
+  const addr = pi.shipping?.address ?? charge?.billing_details?.address ?? null;
+  const name = pi.shipping?.name || charge?.billing_details?.name || pi.metadata?.name || null;
+  const email = pi.receipt_email || charge?.billing_details?.email || pi.metadata?.email || "";
+  const phone = pi.shipping?.phone || charge?.billing_details?.phone || pi.metadata?.phone || null;
+  const number = await nextOrderNumber();
+
+  const rows = (await q.query(
+    `INSERT INTO orders (number, stripe_session_id, stripe_payment_intent, email, name, phone, shipping, items, subtotal, discount, shipping_amount, total, currency, status, country)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,'paid',$14) RETURNING *`,
+    [number, pi.id, pi.id, email, name, phone, JSON.stringify(addr ?? {}), JSON.stringify(items),
+      priced?.subtotal ?? pi.amount, priced?.discount ?? 0, 0, pi.amount_received || pi.amount, pi.currency || "eur", addr?.country ?? null],
+  )) as OrderRow[];
+  const order = rows[0];
+  await q.query("INSERT INTO order_events (order_id, type, payload) VALUES ($1, 'created', $2)", [order.id, JSON.stringify({ payment_intent: pi.id, method: charge?.payment_method_details?.type ?? null })]);
+  await notify(order);
+}
+
+async function notify(order: OrderRow) {
+  const q = sql();
+  // E-mails : confirmation au client, notification à l'admin. Un échec d'e-mail ne doit pas annuler la commande.
+  try {
+    const id = await sendMail(order.email, confirmationEmail(order));
+    await q.query("INSERT INTO order_events (order_id, type, payload) VALUES ($1, 'email_confirmation', $2)", [order.id, JSON.stringify({ id })]);
+  } catch (e) {
+    console.error("email confirmation", e);
+    await q.query("INSERT INTO order_events (order_id, type, payload) VALUES ($1, 'email_confirmation_failed', $2)", [order.id, JSON.stringify({ error: String(e) })]);
+  }
+  try {
+    await sendMail(ADMIN_EMAIL, adminNewOrderEmail(order), order.email);
+  } catch (e) {
+    console.error("email admin", e);
+  }
 }
 
 async function createOrder(session: Stripe.Checkout.Session) {
@@ -97,17 +150,5 @@ async function createOrder(session: Stripe.Checkout.Session) {
   const order = rows[0];
   await q.query("INSERT INTO order_events (order_id, type, payload) VALUES ($1, 'created', $2)", [order.id, JSON.stringify({ session: full.id })]);
 
-  // E-mails : confirmation au client, notification à l'admin. Un échec d'e-mail ne doit pas annuler la commande.
-  try {
-    const id = await sendMail(order.email, confirmationEmail(order));
-    await q.query("INSERT INTO order_events (order_id, type, payload) VALUES ($1, 'email_confirmation', $2)", [order.id, JSON.stringify({ id })]);
-  } catch (e) {
-    console.error("email confirmation", e);
-    await q.query("INSERT INTO order_events (order_id, type, payload) VALUES ($1, 'email_confirmation_failed', $2)", [order.id, JSON.stringify({ error: String(e) })]);
-  }
-  try {
-    await sendMail(ADMIN_EMAIL, adminNewOrderEmail(order), order.email);
-  } catch (e) {
-    console.error("email admin", e);
-  }
+  await notify(order);
 }

@@ -15,7 +15,7 @@ async function findOrder(sessionId: string): Promise<OrderRow | null> {
   // Le webhook Stripe crée la commande quelques instants après le paiement : on patiente un peu si besoin.
   for (let i = 0; i < 5; i++) {
     try {
-      const rows = (await sql().query("SELECT * FROM orders WHERE stripe_session_id = $1", [sessionId])) as OrderRow[];
+      const rows = (await sql().query("SELECT * FROM orders WHERE stripe_session_id = $1 OR stripe_payment_intent = $1", [sessionId])) as OrderRow[];
       if (rows[0]) return rows[0];
     } catch (e) { console.error("merci db", e); }
     await sleep(1200);
@@ -23,9 +23,10 @@ async function findOrder(sessionId: string): Promise<OrderRow | null> {
   return null;
 }
 
-export default async function Merci({ searchParams }: { searchParams: Promise<{ session_id?: string }> }) {
-  const sid = (await searchParams).session_id || "";
-  if (!/^cs_(test|live)_[A-Za-z0-9]+$/.test(sid)) {
+export default async function Merci({ searchParams }: { searchParams: Promise<{ session_id?: string; payment_intent?: string; redirect_status?: string }> }) {
+  const sp = await searchParams;
+  const sid = sp.session_id || sp.payment_intent || "";
+  if (!/^(cs_(test|live)_|pi_)[A-Za-z0-9]+$/.test(sid)) {
     return <PageShell title="Commande" question={false}><div className="card"><p>Lien invalide.</p></div></PageShell>;
   }
   const order = await findOrder(sid);
@@ -35,11 +36,19 @@ export default async function Merci({ searchParams }: { searchParams: Promise<{ 
   let first = (order?.name || "").split(" ")[0];
   if (!order) {
     try {
-      const s = await stripe().checkout.sessions.retrieve(sid);
-      paid = s.payment_status === "paid";
-      email = s.customer_details?.email ?? null;
-      total = s.amount_total ?? null;
-      first = (s.customer_details?.name || "").split(" ")[0];
+      if (sid.startsWith("pi_")) {
+        const pi = await stripe().paymentIntents.retrieve(sid);
+        paid = pi.status === "succeeded" || pi.status === "processing";
+        email = pi.receipt_email ?? pi.metadata?.email ?? null;
+        total = pi.amount ?? null;
+        first = (pi.shipping?.name || pi.metadata?.name || "").split(" ")[0];
+      } else {
+        const s = await stripe().checkout.sessions.retrieve(sid);
+        paid = s.payment_status === "paid";
+        email = s.customer_details?.email ?? null;
+        total = s.amount_total ?? null;
+        first = (s.customer_details?.name || "").split(" ")[0];
+      }
     } catch {}
   }
   if (!paid) {
