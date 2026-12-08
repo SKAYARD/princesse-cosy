@@ -322,7 +322,7 @@ function CheckoutForm({ intentId, clientSecret, priced }: { intentId: string; cl
             <PaymentElement
               options={{
                 layout: { type: "accordion", defaultCollapsed: false, radios: "always", spacedAccordionItems: false },
-                paymentMethodOrder: ["card", "paypal", "klarna", "amazon_pay", "bancontact"],
+                paymentMethodOrder: ["card", "apple_pay", "google_pay", "paypal", "klarna", "amazon_pay", "bancontact"],
                 wallets: { applePay: "auto", googlePay: "auto", link: "never" },
                 fields: { billingDetails: { name: "never", email: "never", phone: "never", address: "never" } },
                 terms: { card: "never", paypal: "never", klarna: "never", bancontact: "never" },
