@@ -1,9 +1,13 @@
-/** Logos officiels (paquet open source payment-icons, licence MPL-2.0). */
+/** Logos de paiement (paquets open source payment-icons MPL-2.0 et simple-icons CC0). */
 const ICONS = [
   { src: "/pay/visa.svg", alt: "Visa" },
   { src: "/pay/mastercard.svg", alt: "Mastercard" },
   { src: "/pay/amex.svg", alt: "American Express" },
   { src: "/pay/maestro.svg", alt: "Maestro" },
+  { src: "/pay/applepay.svg", alt: "Apple Pay" },
+  { src: "/pay/googlepay.svg", alt: "Google Pay" },
+  { src: "/pay/paypal.svg", alt: "PayPal" },
+  { src: "/pay/klarna.svg", alt: "Klarna" },
 ];
 export function PaymentIcons() {
   return (
