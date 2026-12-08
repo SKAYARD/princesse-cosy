@@ -2,7 +2,7 @@ import { Resend } from "resend";
 import { euros, CONTACT_EMAIL, SITE_NAME } from "./catalog";
 import type { OrderRow } from "./db";
 
-const FROM = process.env.EMAIL_FROM || "Princesse Cosy <commandes@princessecosy.com>";
+const FROM = process.env.EMAIL_FROM || "Princesse Cosy <contact@princessecosy.com>";
 const ADMIN = process.env.EMAIL_ADMIN || CONTACT_EMAIL;
 const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://www.princessecosy.com";
 
@@ -69,14 +69,13 @@ export function confirmationEmail(o: OrderRow) {
   const body = `
 ${h1(`Merci${first ? " " + esc(first) : ""}, votre commande est confirmée !`)}
 ${p(`Commande <strong>${esc(o.number)}</strong> du ${new Date(o.created_at).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}.`)}
-${p(`Votre peignoir est préparé avec soin et <strong>arrive chez vous sous 2 semaines environ</strong>. Dès qu'il part, vous recevrez un e-mail avec votre numéro de suivi.`)}
+${p(`Nous préparons votre commande. Vous recevrez un e-mail avec votre numéro de suivi dès son expédition.`)}
 <h2 style="margin:22px 0 6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#7a5a68">Récapitulatif</h2>
 ${itemsTable(o)}
 <h2 style="margin:22px 0 6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#7a5a68">Adresse de livraison</h2>
 ${p(addressBlock(o))}
-${btn(`${SITE}/suivi?commande=${encodeURIComponent(o.number)}&email=${encodeURIComponent(o.email)}`, "Suivre ma commande")}
-${p(`<span style="font-size:13px;color:#7a5a68">Une erreur dans l'adresse ? Répondez à cet e-mail au plus vite : nous pouvons la corriger tant que le colis n'est pas expédié.</span>`)}`;
-  return { subject: `Commande ${o.number} confirmée · Princesse Cosy`, html: layout("Commande confirmée", body, `Votre commande ${o.number} est confirmée. Livraison sous 2 semaines environ.`) };
+${btn(`${SITE}/suivi?commande=${encodeURIComponent(o.number)}&email=${encodeURIComponent(o.email)}`, "Suivre ma commande")}`;
+  return { subject: `Commande ${o.number} confirmée · Princesse Cosy`, html: layout("Commande confirmée", body, `Votre commande ${o.number} est confirmée. Nous préparons votre commande.`) };
 }
 
 export function shippedEmail(o: OrderRow) {
@@ -87,10 +86,9 @@ ${h1(`${first ? esc(first) + ", votre" : "Votre"} peignoir est en route !`)}
 ${p(`Bonne nouvelle : votre commande <strong>${esc(o.number)}</strong> vient d'être expédiée.`)}
 ${o.tracking_number ? p(`Numéro de suivi : <strong style="font-size:17px;letter-spacing:.04em">${esc(o.tracking_number)}</strong>${o.carrier ? `<br><span style="color:#7a5a68">Transporteur : ${esc(o.carrier)}</span>` : ""}`) : ""}
 ${btn(url, "Suivre mon colis")}
-${p(`<span style="font-size:13px;color:#7a5a68">Le suivi peut mettre 24 à 48 h à s'activer après l'expédition. Comptez ensuite 6 à 9 jours ouvrés selon votre pays.</span>`)}
-<h2 style="margin:22px 0 6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#7a5a68">Livré à</h2>
-${p(addressBlock(o))}
-${p(`Dès réception, retirez la télécommande et le câble de la poche avant tout lavage, et profitez de la chaleur !`)}`;
+${p(`<span style="font-size:13px;color:#7a5a68">Le suivi peut mettre 24 à 48 h à s'activer.</span>`)}
+<h2 style="margin:22px 0 6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#7a5a68">Adresse de livraison</h2>
+${p(addressBlock(o))}`;
   return { subject: `Votre commande ${o.number} est expédiée · Princesse Cosy`, html: layout("Commande expédiée", body, `Votre peignoir est en route${o.tracking_number ? ` · suivi ${o.tracking_number}` : ""}.`) };
 }
 

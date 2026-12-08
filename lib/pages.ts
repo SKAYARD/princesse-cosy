@@ -1,5 +1,5 @@
 // Pages d'information (contenu repris de la boutique, mis à jour : livraison offerte uniquement, paiement Stripe, hébergement Vercel).
-const M = "svntimeo@gmail.com";
+const M = "contact@princessecosy.com";
 
 export const PAGES: Record<string, { title: string; subtitle?: string; html: string }> = {
   livraison: {

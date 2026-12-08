@@ -22,7 +22,7 @@ export default function Suivi() {
       </div>
       <div className="card">
         <h2>Vous ne trouvez pas votre e-mail ?</h2>
-        <p>Écrivez-nous à svntimeo@gmail.com avec votre numéro de commande et l&apos;adresse e-mail utilisée : nous vous renvoyons votre lien de suivi sous un jour ouvré.</p>
+        <p>Écrivez-nous à contact@princessecosy.com avec votre numéro de commande et l&apos;adresse e-mail utilisée : nous vous renvoyons votre lien de suivi sous un jour ouvré.</p>
         <p>Pour les délais, consultez la page <a href="/livraison">Livraison</a>.</p>
       </div>
     </PageShell>

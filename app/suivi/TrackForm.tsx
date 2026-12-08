@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 interface Res { number: string; status: string; createdAt: string; shippedAt: string | null; trackingNumber: string | null; trackingUrl: string | null; carrier: string | null; items: { name: string; quantity: number }[]; firstName: string }
 
@@ -11,6 +11,13 @@ export function TrackForm() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const [res, setRes] = useState<Res | null>(null);
+  useEffect(() => {
+    try {
+      const q = new URLSearchParams(location.search);
+      if (q.get("commande")) setNumber(q.get("commande")!);
+      if (q.get("email")) setEmail(q.get("email")!);
+    } catch {}
+  }, []);
   async function submit(e: React.FormEvent) {
     e.preventDefault(); setBusy(true); setErr(""); setRes(null);
     try {

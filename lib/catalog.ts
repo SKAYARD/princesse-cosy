@@ -54,7 +54,7 @@ export const ADDONS = {
 } as const;
 
 export const SHIP_NOTE = "Forte demande : ce lot arrive chez vous sous 2 semaines";
-export const CONTACT_EMAIL = "svntimeo@gmail.com";
+export const CONTACT_EMAIL = "contact@princessecosy.com";
 export const SITE_NAME = "Princesse Cosy";
 
 /** Pays livrables au paiement (Stripe exige une liste explicite). */
