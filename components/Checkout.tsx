@@ -6,7 +6,6 @@ import { Elements, ExpressCheckoutElement, PaymentElement, useElements, useStrip
 import { useCart } from "@/lib/cart-store";
 import { euros, SHIPPING_COUNTRIES, type PricedCart } from "@/lib/catalog";
 import { track } from "@/components/Track";
-import { PaymentIcons } from "@/components/PaymentIcons";
 
 const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || "");
 
@@ -133,39 +132,15 @@ function Field({ k, label, type, auto, half, value, onChange, error }: { k: keyo
   );
 }
 
-function CheckoutForm({ intentId, clientSecret, priced }: { intentId: string; clientSecret: string; priced: PricedCart }) {
+/** Boutons express (PayPal, Apple Pay, Google Pay) dans leur propre groupe Elements,
+ *  pour que le Payment Element continue d'afficher Apple Pay / Google Pay dans sa liste. */
+function ExpressPay({ clientSecret, priced, saveDetails, setMsg, base }: {
+  clientSecret: string; priced: PricedCart; base: string; setMsg: (m: string) => void;
+  saveDetails: (d: { email: string; name: string; phone: string; shipping: Record<string, string | undefined> }) => Promise<void>;
+}) {
   const stripe = useStripe();
   const elements = useElements();
-  const [form, setForm] = useState<Form>(EMPTY_FORM);
-  const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState("");
-  const [sumOpen, setSumOpen] = useState(false);
-  const [bottomOpen, setBottomOpen] = useState(false);
   const [expressReady, setExpressReady] = useState(false);
-  const [touched, setTouched] = useState(false);
-  const base = typeof location !== "undefined" ? location.origin : "";
-
-  const set = (k: keyof Form) => (e: { target: { value: string; checked?: boolean; type?: string } }) =>
-    setForm((f) => ({ ...f, [k]: e.target.type === "checkbox" ? !!e.target.checked : e.target.value }));
-
-  const errors = useMemo(() => {
-    const e: Partial<Record<keyof Form, string>> = {};
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) e.email = "Saisissez une adresse e-mail valide";
-    if (!form.firstName.trim()) e.firstName = "Saisissez un prénom";
-    if (!form.lastName.trim()) e.lastName = "Saisissez un nom";
-    if (!form.line1.trim()) e.line1 = "Saisissez une adresse";
-    if (!form.postal.trim()) e.postal = "Saisissez un code postal";
-    if (!form.city.trim()) e.city = "Saisissez une ville";
-    if (form.phone.replace(/\D/g, "").length < 6) e.phone = "Saisissez un numéro de téléphone";
-    if (!form.terms) e.terms = "Veuillez accepter les conditions générales de vente";
-    return e;
-  }, [form]);
-
-  const saveDetails = useCallback(async (d: { email: string; name: string; phone: string; shipping: Record<string, string | undefined> }) => {
-    const r = await fetch("/api/payment-intent", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: intentId, clientSecret, ...d }) });
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(j.error || "Impossible d'enregistrer vos coordonnées");
-  }, [intentId, clientSecret]);
 
   // Paiement express (Apple Pay, Google Pay, PayPal) : l'adresse vient du portefeuille.
   async function onExpressConfirm(ev: StripeExpressCheckoutElementConfirmEvent) {
@@ -192,6 +167,68 @@ function CheckoutForm({ intentId, clientSecret, priced }: { intentId: string; cl
       setMsg((e as Error).message);
     }
   }
+
+  return (
+    <section className={`ck-express${expressReady ? "" : " hidden"}`}>
+            <p className="ck-express-title">Paiement express</p>
+            <ExpressCheckoutElement
+              onConfirm={onExpressConfirm}
+              onReady={({ availablePaymentMethods }) => setExpressReady(!!availablePaymentMethods)}
+              onClick={({ resolve }) => resolve({
+                emailRequired: true,
+                phoneNumberRequired: true,
+                shippingAddressRequired: true,
+                allowedShippingCountries: [...SHIPPING_COUNTRIES],
+                shippingRates: [{ id: "free", displayName: "Livraison offerte", amount: 0 }],
+                lineItems: priced.lines.map((l) => ({ name: l.quantity > 1 ? `${l.quantity} × ${l.name}` : l.name, amount: l.unitAmount * l.quantity })).concat(priced.discount > 0 ? [{ name: `Remise lot de ${priced.bundle}`, amount: -priced.discount }] : []),
+                business: { name: "Princesse Cosy" },
+              })}
+              options={{
+                buttonHeight: 44,
+                buttonType: { applePay: "plain", googlePay: "plain", paypal: "paypal" },
+                buttonTheme: { paypal: "gold", applePay: "black", googlePay: "black" },
+                paymentMethodOrder: ["paypal", "apple_pay", "google_pay"],
+                paymentMethods: { link: "never", amazonPay: "never", klarna: "never", applePay: "always", googlePay: "always" },
+                layout: { maxColumns: 3, maxRows: 2 },
+              }}
+            />
+            <div className="ck-or"><span>OU</span></div>
+          </section>
+  );
+}
+
+function CheckoutForm({ intentId, clientSecret, priced }: { intentId: string; clientSecret: string; priced: PricedCart }) {
+  const stripe = useStripe();
+  const elements = useElements();
+  const [form, setForm] = useState<Form>(EMPTY_FORM);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState("");
+  const [sumOpen, setSumOpen] = useState(false);
+  const [bottomOpen, setBottomOpen] = useState(false);
+  const [touched, setTouched] = useState(false);
+  const base = typeof location !== "undefined" ? location.origin : "";
+
+  const set = (k: keyof Form) => (e: { target: { value: string; checked?: boolean; type?: string } }) =>
+    setForm((f) => ({ ...f, [k]: e.target.type === "checkbox" ? !!e.target.checked : e.target.value }));
+
+  const errors = useMemo(() => {
+    const e: Partial<Record<keyof Form, string>> = {};
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) e.email = "Saisissez une adresse e-mail valide";
+    if (!form.firstName.trim()) e.firstName = "Saisissez un prénom";
+    if (!form.lastName.trim()) e.lastName = "Saisissez un nom";
+    if (!form.line1.trim()) e.line1 = "Saisissez une adresse";
+    if (!form.postal.trim()) e.postal = "Saisissez un code postal";
+    if (!form.city.trim()) e.city = "Saisissez une ville";
+    if (form.phone.replace(/\D/g, "").length < 6) e.phone = "Saisissez un numéro de téléphone";
+    if (!form.terms) e.terms = "Veuillez accepter les conditions générales de vente";
+    return e;
+  }, [form]);
+
+  const saveDetails = useCallback(async (d: { email: string; name: string; phone: string; shipping: Record<string, string | undefined> }) => {
+    const r = await fetch("/api/payment-intent", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: intentId, clientSecret, ...d }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || "Impossible d'enregistrer vos coordonnées");
+  }, [intentId, clientSecret]);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -242,31 +279,9 @@ function CheckoutForm({ intentId, clientSecret, priced }: { intentId: string; cl
       <Summary priced={priced} mobile open={sumOpen} onToggle={() => setSumOpen((o) => !o)} />
       <div className="ck-cols">
         <form className="ck-main" onSubmit={onSubmit} noValidate>
-          <section className={`ck-express${expressReady ? "" : " hidden"}`}>
-            <p className="ck-express-title">Paiement express</p>
-            <ExpressCheckoutElement
-              onConfirm={onExpressConfirm}
-              onReady={({ availablePaymentMethods }) => setExpressReady(!!availablePaymentMethods)}
-              onClick={({ resolve }) => resolve({
-                emailRequired: true,
-                phoneNumberRequired: true,
-                shippingAddressRequired: true,
-                allowedShippingCountries: [...SHIPPING_COUNTRIES],
-                shippingRates: [{ id: "free", displayName: "Livraison offerte", amount: 0 }],
-                lineItems: priced.lines.map((l) => ({ name: l.quantity > 1 ? `${l.quantity} × ${l.name}` : l.name, amount: l.unitAmount * l.quantity })).concat(priced.discount > 0 ? [{ name: `Remise lot de ${priced.bundle}`, amount: -priced.discount }] : []),
-                business: { name: "Princesse Cosy" },
-              })}
-              options={{
-                buttonHeight: 44,
-                buttonType: { applePay: "plain", googlePay: "plain", paypal: "paypal" },
-                buttonTheme: { paypal: "gold", applePay: "black", googlePay: "black" },
-                paymentMethodOrder: ["paypal", "apple_pay", "google_pay"],
-                paymentMethods: { link: "never", amazonPay: "never", klarna: "never", applePay: "always", googlePay: "always" },
-                layout: { maxColumns: 3, maxRows: 2 },
-              }}
-            />
-            <div className="ck-or"><span>OU</span></div>
-          </section>
+          <Elements stripe={stripePromise} options={{ clientSecret, appearance: APPEARANCE, locale: "fr" }}>
+            <ExpressPay clientSecret={clientSecret} priced={priced} saveDetails={saveDetails} setMsg={setMsg} base={base} />
+          </Elements>
 
           <section className="ck-sec">
             <h2>Contact</h2>
@@ -329,7 +344,6 @@ function CheckoutForm({ intentId, clientSecret, priced }: { intentId: string; cl
             {busy ? "Paiement en cours…" : `Payer ${euros(priced.total)}`}
           </button>
           <p className="ck-secure">🔒 Paiement sécurisé par Stripe</p>
-          <div className="ck-icons"><PaymentIcons /></div>
           <p className="ck-links"><Link href="/retours">Politique de remboursement</Link><Link href="/livraison">Livraison</Link><Link href="/confidentialite">Confidentialité</Link><Link href="/cgv">CGV</Link></p>
         </form>
         <div className="ck-desktop-sum"><Summary priced={priced} /></div>
