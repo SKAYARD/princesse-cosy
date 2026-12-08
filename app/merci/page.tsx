@@ -8,54 +8,62 @@ import { euros } from "@/lib/catalog";
 export const metadata: Metadata = { title: "Merci pour votre commande", robots: { index: false } };
 export const dynamic = "force-dynamic";
 
-async function load(sessionId: string): Promise<{ order: OrderRow | null; email: string | null; total: number | null; paid: boolean }> {
-  let order: OrderRow | null = null;
-  try {
-    const rows = (await sql().query("SELECT * FROM orders WHERE stripe_session_id = $1", [sessionId])) as OrderRow[];
-    order = rows[0] ?? null;
-  } catch (e) { console.error("merci db", e); }
-  if (order) return { order, email: order.email, total: order.total, paid: true };
-  try {
-    const s = await stripe().checkout.sessions.retrieve(sessionId);
-    return { order: null, email: s.customer_details?.email ?? null, total: s.amount_total ?? null, paid: s.payment_status === "paid" };
-  } catch { return { order: null, email: null, total: null, paid: false }; }
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+async function findOrder(sessionId: string): Promise<OrderRow | null> {
+  // Le webhook Stripe crée la commande quelques instants après le paiement : on patiente un peu si besoin.
+  for (let i = 0; i < 5; i++) {
+    try {
+      const rows = (await sql().query("SELECT * FROM orders WHERE stripe_session_id = $1", [sessionId])) as OrderRow[];
+      if (rows[0]) return rows[0];
+    } catch (e) { console.error("merci db", e); }
+    await sleep(1200);
+  }
+  return null;
 }
 
 export default async function Merci({ searchParams }: { searchParams: Promise<{ session_id?: string }> }) {
   const sid = (await searchParams).session_id || "";
-  const ok = /^cs_(test|live)_[A-Za-z0-9]+$/.test(sid);
-  const d = ok ? await load(sid) : { order: null, email: null, total: null, paid: false };
-  const first = (d.order?.name || "").split(" ")[0];
+  if (!/^cs_(test|live)_[A-Za-z0-9]+$/.test(sid)) {
+    return <PageShell title="Commande" question={false}><div className="card"><p>Lien invalide.</p></div></PageShell>;
+  }
+  const order = await findOrder(sid);
+  let email: string | null = order?.email ?? null;
+  let paid = !!order;
+  let total = order?.total ?? null;
+  let first = (order?.name || "").split(" ")[0];
+  if (!order) {
+    try {
+      const s = await stripe().checkout.sessions.retrieve(sid);
+      paid = s.payment_status === "paid";
+      email = s.customer_details?.email ?? null;
+      total = s.amount_total ?? null;
+      first = (s.customer_details?.name || "").split(" ")[0];
+    } catch {}
+  }
+  if (!paid) {
+    return <PageShell title="Commande" question={true}><div className="card"><p>Nous n&apos;avons pas retrouvé ce paiement. Si vous avez été débitée, écrivez-nous : nous vérifions tout de suite.</p></div></PageShell>;
+  }
   return (
-    <PageShell title={d.paid ? `Merci${first ? ", " + first : ""} !` : "Commande"} subtitle={d.paid ? "Votre peignoir est réservé dans le lot en cours." : undefined}>
-      {d.paid && <ClearCart />}
-      {!d.paid ? (
-        <div className="card"><p>Nous n&apos;avons pas retrouvé ce paiement. Si vous avez été débité, écrivez-nous : nous vérifions tout de suite.</p></div>
-      ) : (
-        <>
-          <div className="card">
-            <h2>Commande {d.order ? d.order.number : "confirmée"}</h2>
-            <p>Un e-mail de confirmation {d.email ? <>est envoyé à <strong>{d.email}</strong></> : "vous est envoyé"}. Pensez à vérifier vos courriers indésirables.</p>
-            {d.order && (
-              <div className="sum"><table><tbody>
-                {d.order.items.map((it, i) => <tr key={i}><td>{it.quantity > 1 ? `${it.quantity} × ` : ""}{it.name}</td><td>{it.unitAmount === 0 ? "Offert" : euros(it.unitAmount * it.quantity)}</td></tr>)}
-                {d.order.discount > 0 && <tr><td>Remise lot</td><td>−{euros(d.order.discount)}</td></tr>}
-                <tr><td>Livraison</td><td>Offerte</td></tr>
-                <tr><td>Total payé</td><td>{euros(d.order.total)}</td></tr>
-              </tbody></table></div>
-            )}
-            {!d.order && d.total != null && <p><strong>Total payé : {euros(d.total)}</strong></p>}
-          </div>
-          <div className="card">
-            <h2>Et maintenant ?</h2>
-            <div className="tl2">
-              <div className="on"><i>1</i><span><strong>Aujourd&apos;hui :</strong> votre peignoir est bloqué dans ce lot au prix du jour.</span></div>
-              <div><i>2</i><span><strong>Sous 2 semaines :</strong> il est terminé, contrôlé puis remis au transporteur. Vous recevez alors un e-mail avec votre numéro de suivi.</span></div>
-              <div><i>3</i><span><strong>6 à 9 jours plus tard :</strong> il arrive chez vous. Suivez-le depuis la page <a href="/suivi">Suivre ma commande</a>{d.order ? <> avec le numéro <strong>{d.order.number}</strong></> : null}.</span></div>
-            </div>
-          </div>
-        </>
+    <PageShell title={`Merci${first ? ` ${first}` : ""} !`} subtitle="Votre commande est confirmée." question={false}>
+      <ClearCart />
+      <div className="card">
+        {order && <h2>Commande {order.number}</h2>}
+        <p>Un e-mail de confirmation a été envoyé à <strong>{email}</strong>. Vous recevrez un second e-mail avec votre numéro de suivi dès l&apos;expédition de votre colis.</p>
+      </div>
+      {order && (
+        <div className="card">
+          <h2>Récapitulatif</h2>
+          <div className="sum"><table><tbody>
+            {order.items.map((it, i) => <tr key={i}><td>{it.quantity > 1 ? `${it.quantity} × ` : ""}{it.name}</td><td>{it.unitAmount === 0 ? "Offert" : euros(it.unitAmount * it.quantity)}</td></tr>)}
+            {order.discount > 0 && <tr><td>Remise lot</td><td>−{euros(order.discount)}</td></tr>}
+            <tr><td>Livraison</td><td>Offerte</td></tr>
+            <tr><td>Total</td><td>{euros(order.total)}</td></tr>
+          </tbody></table></div>
+        </div>
       )}
+      {!order && total != null && <div className="card"><p><strong>Total : {euros(total)}</strong></p></div>}
+      <p style={{ marginTop: 14 }}><a className="bk" href="/">Continuer mes achats</a></p>
     </PageShell>
   );
 }
