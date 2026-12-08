@@ -58,7 +58,6 @@ export async function POST(req: NextRequest) {
             type: "fixed_amount",
             fixed_amount: { amount: 0, currency: "eur" },
             display_name: "Livraison offerte",
-            delivery_estimate: { minimum: { unit: "week", value: 1 }, maximum: { unit: "week", value: 3 } },
           },
         },
       ],
