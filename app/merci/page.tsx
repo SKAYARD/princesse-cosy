@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { PageShell } from "@/components/PageShell";
 import { ClearCart } from "@/components/ClearCart";
-import { sql, type OrderRow } from "@/lib/db";
+import { sql, ensureSchema, type OrderRow } from "@/lib/db";
 import { stripe } from "@/lib/stripe";
 import { euros } from "@/lib/catalog";
 
@@ -11,6 +11,7 @@ export const dynamic = "force-dynamic";
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 async function findOrder(sessionId: string): Promise<OrderRow | null> {
+  try { await ensureSchema(); } catch (e) { console.error("schema", e); }
   // Le webhook Stripe crée la commande quelques instants après le paiement : on patiente un peu si besoin.
   for (let i = 0; i < 5; i++) {
     try {

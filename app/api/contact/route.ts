@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import { sql } from "@/lib/db";
+import { sql, ensureSchema } from "@/lib/db";
 import { contactEmail, sendMail, ADMIN_EMAIL } from "@/lib/email";
 
 export const runtime = "nodejs";
 
 export async function POST(req: NextRequest) {
+  await ensureSchema();
   let d: Record<string, string>;
   try {
     d = await req.json();

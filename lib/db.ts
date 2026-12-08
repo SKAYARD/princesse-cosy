@@ -104,11 +104,18 @@ CREATE TABLE IF NOT EXISTS contact_messages (
 );
 `;
 
-export async function ensureSchema() {
-  const q = sql();
-  for (const stmt of SCHEMA_SQL.split(";").map((s) => s.trim()).filter(Boolean)) {
-    await q.query(stmt);
+let schemaReady: Promise<void> | null = null;
+/** Crée les tables si besoin (idempotent, exécuté une fois par instance serveur). */
+export function ensureSchema(): Promise<void> {
+  if (!schemaReady) {
+    schemaReady = (async () => {
+      const q = sql();
+      for (const stmt of SCHEMA_SQL.split(";").map((s) => s.trim()).filter(Boolean)) {
+        await q.query(stmt);
+      }
+    })().catch((e) => { schemaReady = null; throw e; });
   }
+  return schemaReady;
 }
 
 export async function nextOrderNumber(): Promise<string> {

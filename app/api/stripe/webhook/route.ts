@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { stripe } from "@/lib/stripe";
-import { sql, nextOrderNumber, type OrderRow } from "@/lib/db";
+import { sql, ensureSchema, nextOrderNumber, type OrderRow } from "@/lib/db";
 import { normalizeCart, priceCart } from "@/lib/catalog";
 import { confirmationEmail, adminNewOrderEmail, sendMail, ADMIN_EMAIL } from "@/lib/email";
 
@@ -9,6 +9,7 @@ export const runtime = "nodejs";
 
 /** Reçoit les événements Stripe. Seul checkout.session.completed crée une commande. */
 export async function POST(req: NextRequest) {
+  await ensureSchema();
   const secret = process.env.STRIPE_WEBHOOK_SECRET;
   const sig = req.headers.get("stripe-signature");
   if (!secret || !sig) return NextResponse.json({ error: "Webhook non configuré" }, { status: 400 });

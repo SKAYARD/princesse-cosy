@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import { sql, type OrderRow } from "@/lib/db";
+import { sql, ensureSchema, type OrderRow } from "@/lib/db";
 
 export const runtime = "nodejs";
 
 /** Suivi public : numéro de commande + e-mail obligatoires, aucune énumération possible. */
 export async function POST(req: NextRequest) {
+  await ensureSchema();
   let body: { number?: string; email?: string };
   try {
     body = await req.json();
