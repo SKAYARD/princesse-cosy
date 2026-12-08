@@ -45,8 +45,7 @@ export async function POST(req: NextRequest) {
     discounts.push({ coupon: coupon.id });
   }
 
-  try {
-    const session = await stripe().checkout.sessions.create({
+  const params: Stripe.Checkout.SessionCreateParams = {
       mode: "payment",
       locale: "fr",
       line_items,
@@ -80,10 +79,25 @@ export async function POST(req: NextRequest) {
       success_url: `${base}/merci?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${base}/?panier=1`,
       expires_at: Math.floor(Date.now() / 1000) + 60 * 60, // 1 h
-    });
+  };
+
+  try {
+    let session: Stripe.Checkout.Session;
+    try {
+      session = await stripe().checkout.sessions.create(params);
+    } catch (e) {
+      // Tant que l'URL des CGV n'est pas renseignée dans le Dashboard Stripe, la case d'acceptation est refusée :
+      // on recrée la session sans elle plutôt que de bloquer la vente.
+      const msg = (e as Error).message || "";
+      if (!/terms of service/i.test(msg)) throw e;
+      console.warn("checkout: consentement CGV désactivé —", msg);
+      delete params.consent_collection;
+      if (params.custom_text) delete params.custom_text.terms_of_service_acceptance;
+      session = await stripe().checkout.sessions.create(params);
+    }
     return NextResponse.json({ url: session.url });
   } catch (e) {
-    console.error("checkout", e);
+    console.error("checkout", (e as Error).message, e);
     return NextResponse.json({ error: "Impossible de démarrer le paiement. Réessayez dans un instant." }, { status: 500 });
   }
 }
