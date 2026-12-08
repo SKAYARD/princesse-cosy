@@ -261,7 +261,7 @@ function CheckoutForm({ intentId, clientSecret, priced }: { intentId: string; cl
                 buttonTheme: { paypal: "gold", applePay: "black", googlePay: "black" },
                 paymentMethodOrder: ["paypal", "apple_pay", "google_pay"],
                 paymentMethods: { link: "never", amazonPay: "never", klarna: "never", applePay: "always", googlePay: "always" },
-                layout: { maxColumns: 3, maxRows: 1 },
+                layout: { maxColumns: 3, maxRows: 2 },
               }}
             />
             <div className="ck-or"><span>OU</span></div>
