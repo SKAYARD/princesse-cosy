@@ -803,7 +803,7 @@ main .pc4 h1{font-family:'DM Serif Display',Georgia,serif!important;font-weight:
   .ck-cols{grid-template-columns:minmax(0,1fr) 420px;align-items:stretch}
   .ck-main{margin:0;padding:10px 44px 60px 20px;max-width:none}
   .ck-bottom-sum{display:none}
-  .ck-desktop-sum{display:block;background:#f5f5f5;border-left:1px solid #e6e6e6;box-shadow:100vw 0 0 0 #f5f5f5;clip-path:inset(0 -100vw 0 0)}
+  .ck-desktop-sum{display:block;background:#f5f5f5;border-left:1px solid #e6e6e6;box-shadow:0 0 0 100vw #f5f5f5;clip-path:inset(0 -100vw 0 0)}
   .ck-desktop-sum .ck-side{position:sticky;top:0;padding:30px 20px 30px 34px}
   .ck-side{padding:0}
   .ck-express{margin-top:16px}
