@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { loadStripe, type StripeElementsOptions, type StripeExpressCheckoutElementConfirmEvent } from "@stripe/stripe-js";
-import { Elements, ExpressCheckoutElement, PaymentElement, useElements, useStripe } from "@stripe/react-stripe-js";
+import { AddressElement, Elements, ExpressCheckoutElement, PaymentElement, useElements, useStripe } from "@stripe/react-stripe-js";
 import { useCart } from "@/lib/cart-store";
 import { euros, SHIPPING_COUNTRIES, type CartInput as Cart, type PricedCart } from "@/lib/catalog";
 import { track } from "@/components/Track";
@@ -28,19 +28,10 @@ const APPEARANCE: StripeElementsOptions["appearance"] = {
   },
 };
 
-const countryNames = (() => {
-  try { return new Intl.DisplayNames(["fr"], { type: "region" }); } catch { return null; }
-})();
-const COUNTRIES = [...SHIPPING_COUNTRIES]
-  .map((c) => ({ code: c, name: countryNames?.of(c) ?? c }))
-  .sort((a, b) => (a.code === "FR" ? -1 : b.code === "FR" ? 1 : a.name.localeCompare(b.name, "fr")));
-
 interface Details { email: string; name: string; phone: string; shipping: Record<string, string | undefined> }
 
-interface Form {
-  email: string; country: string; firstName: string; lastName: string; line1: string; line2: string; postal: string; city: string; phone: string;
-}
-const EMPTY_FORM: Form = { email: "", country: "FR", firstName: "", lastName: "", line1: "", line2: "", postal: "", city: "", phone: "" };
+interface Form { email: string }
+const EMPTY_FORM: Form = { email: "" };
 
 /** Page de paiement intégrée : les Elements s'affichent tout de suite (mode différé),
  *  le PaymentIntent n'est créé qu'au moment où le client valide. */
@@ -121,7 +112,7 @@ function Summary({ priced, open, onToggle, mobile }: { priced: PricedCart; open?
 function Field({ k, label, type, auto, half, value, onChange, error }: { k: keyof Form; label: string; type: string; auto?: string; half?: boolean; value: string; onChange: (e: { target: { value: string; checked?: boolean; type?: string } }) => void; error?: string }) {
   return (
     <label className={`ck-field${half ? " half" : ""}${error ? " err" : ""}`}>
-      <input type={type} value={value} onChange={onChange} autoComplete={auto} placeholder=" " inputMode={k === "phone" ? "tel" : k === "email" ? "email" : undefined} />
+      <input type={type} value={value} onChange={onChange} autoComplete={auto} placeholder=" " inputMode={k === "email" ? "email" : undefined} />
       <span>{label}</span>
       {error && <em>{error}</em>}
     </label>
@@ -212,17 +203,11 @@ function CheckoutForm({ cart, priced }: { cart: Cart; priced: PricedCart }) {
   }, []);
 
   const set = (k: keyof Form) => (e: { target: { value: string; checked?: boolean; type?: string } }) =>
-    setForm((f) => ({ ...f, [k]: e.target.type === "checkbox" ? !!e.target.checked : e.target.value }));
+    setForm((f) => ({ ...f, [k]: e.target.value }));
 
   const errors = useMemo(() => {
     const e: Partial<Record<keyof Form, string>> = {};
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) e.email = "Saisissez une adresse e-mail valide";
-    if (!form.firstName.trim()) e.firstName = "Saisissez un prénom";
-    if (!form.lastName.trim()) e.lastName = "Saisissez un nom";
-    if (!form.line1.trim()) e.line1 = "Saisissez une adresse";
-    if (!form.postal.trim()) e.postal = "Saisissez un code postal";
-    if (!form.city.trim()) e.city = "Saisissez une ville";
-    if (form.phone.replace(/\D/g, "").length < 6) e.phone = "Saisissez un numéro de téléphone";
     return e;
   }, [form]);
 
@@ -239,7 +224,7 @@ function CheckoutForm({ cart, priced }: { cart: Cart; priced: PricedCart }) {
     setTouched(true);
     if (!stripe || !elements) return;
     if (Object.keys(errors).length) {
-      const first = document.querySelector(".ck-field.err input, .ck-field.err select") as HTMLElement | null;
+      const first = document.querySelector(".ck-field.err input") as HTMLElement | null;
       first?.focus();
       setMsg("Vérifiez les champs en rouge.");
       return;
@@ -247,11 +232,16 @@ function CheckoutForm({ cart, priced }: { cart: Cart; priced: PricedCart }) {
     setBusy(true); setMsg("");
     try {
       const { error: subErr } = await elements.submit();
-      if (subErr) throw new Error(subErr.message || "Vérifiez vos informations de paiement.");
-      const name = `${form.firstName.trim()} ${form.lastName.trim()}`;
+      if (subErr) throw new Error(subErr.message || "Vérifiez vos informations.");
+      const addrEl = elements.getElement("address");
+      const addr = addrEl ? await addrEl.getValue() : null;
+      if (!addr || !addr.complete) throw new Error("Vérifiez votre adresse de livraison.");
+      const v = addr.value;
+      const name = (v.name || `${v.firstName ?? ""} ${v.lastName ?? ""}`).trim();
+      const phone = (v.phone || "").trim();
       const clientSecret = await createIntent({
-        email: form.email.trim(), name, phone: form.phone.trim(),
-        shipping: { line1: form.line1.trim(), line2: form.line2.trim() || undefined, postal_code: form.postal.trim(), city: form.city.trim(), country: form.country },
+        email: form.email.trim(), name, phone,
+        shipping: { line1: v.address.line1, line2: v.address.line2 || undefined, postal_code: v.address.postal_code, city: v.address.city, state: v.address.state || undefined, country: v.address.country },
       });
       const { error } = await stripe.confirmPayment({
         elements,
@@ -261,8 +251,8 @@ function CheckoutForm({ cart, priced }: { cart: Cart; priced: PricedCart }) {
           receipt_email: form.email.trim(),
           payment_method_data: {
             billing_details: {
-              name, email: form.email.trim(), phone: form.phone.trim(),
-              address: { line1: form.line1.trim(), line2: form.line2.trim() || undefined, postal_code: form.postal.trim(), city: form.city.trim(), country: form.country },
+              name, email: form.email.trim(), phone,
+              address: { line1: v.address.line1, line2: v.address.line2 || undefined, postal_code: v.address.postal_code, city: v.address.city, state: v.address.state || undefined, country: v.address.country },
             },
           },
         },
@@ -294,23 +284,17 @@ function CheckoutForm({ cart, priced }: { cart: Cart; priced: PricedCart }) {
 
           <section className="ck-sec">
             <h2>Livraison</h2>
-            <label className="ck-field ck-select">
-              <select value={form.country} onChange={set("country")} autoComplete="country">
-                {COUNTRIES.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
-              </select>
-              <span>Pays/région</span>
-            </label>
-            <div className="ck-row">
-              {F({ k: "firstName", label: "Prénom", auto: "given-name", half: true })}
-              {F({ k: "lastName", label: "Nom", auto: "family-name", half: true })}
-            </div>
-            {F({ k: "line1", label: "Adresse", auto: "address-line1" })}
-            {F({ k: "line2", label: "Appartement, suite, etc. (facultatif)", auto: "address-line2" })}
-            <div className="ck-row">
-              {F({ k: "postal", label: "Code postal", auto: "postal-code", half: true })}
-              {F({ k: "city", label: "Ville", auto: "address-level2", half: true })}
-            </div>
-            {F({ k: "phone", label: "Téléphone", type: "tel", auto: "tel" })}
+            <AddressElement
+              options={{
+                mode: "shipping",
+                allowedCountries: [...SHIPPING_COUNTRIES],
+                defaultValues: { address: { country: "FR" } },
+                display: { name: "split" },
+                fields: { phone: "always" },
+                validation: { phone: { required: "always" } },
+                autocomplete: { mode: "automatic" },
+              }}
+            />
           </section>
 
           <section className="ck-sec">
