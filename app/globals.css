@@ -721,7 +721,8 @@ main .pc4 h1{font-family:'DM Serif Display',Georgia,serif!important;font-weight:
 
 /* ===== Page de paiement intégrée (/paiement) ===== */
 body:has(.ck-page){background:#fff}
-.ck-page{min-height:100vh;background:#fff;color:#1a1a1a;font-size:14px}
+.ck-page{min-height:100vh;background:#fff;color:#1a1a1a;font-size:14px;letter-spacing:0}
+.ck-page input,.ck-page select,.ck-page button,.ck-page label,.ck-page p,.ck-page span{letter-spacing:0}
 .ck-head{display:flex;align-items:center;justify-content:center;position:relative;padding:14px 16px;border-bottom:1px solid #e6e6e6}
 .ck-logo img{height:46px;width:auto;display:block}
 .ck-head .ct{position:absolute;right:18px;top:50%;transform:translateY(-50%);color:var(--mag);background:none;border:0;display:inline-flex;align-items:center;gap:4px;cursor:pointer}
@@ -736,7 +737,7 @@ body:has(.ck-page){background:#fff}
 .ck-main{padding:16px 16px 36px;max-width:640px;margin:0 auto;width:100%;box-sizing:border-box}
 .ck-page section.ck-sec,.ck-page section.ck-express{padding:0!important}
 .ck-sec{margin:24px 0 0}
-.ck-page .ck-sec h2{font-family:'Figtree',system-ui,sans-serif;font-weight:600;font-size:19px;color:#1a1a1a;margin:0 0 12px}
+.ck-page section.ck-sec h2,.ck-page .ck-sec h2{font-family:'Figtree',system-ui,sans-serif;font-weight:600!important;font-size:19px!important;color:#1a1a1a!important;letter-spacing:0!important;margin:0 0 12px!important;line-height:1.2!important}
 .ck-field{display:block;position:relative;margin:0 0 10px}
 .ck-field input,.ck-field select{width:100%;box-sizing:border-box;border:1px solid #dcdcdc;border-radius:6px;background:#fff;font:inherit;font-size:16px;color:#1a1a1a;padding:19px 11px 6px;height:48px;outline:none;appearance:none;-webkit-appearance:none}
 .ck-field input:focus,.ck-field select:focus{border-color:var(--mag);box-shadow:0 0 0 1px var(--mag)}
@@ -796,6 +797,9 @@ body:has(.ck-page){background:#fff}
 .ck-bottom-sum{margin:22px 0 0;border-top:1px solid #e6e6e6;padding-top:14px}
 .ck-totbar{width:100%;display:flex;align-items:center;gap:12px;background:none;border:0;padding:4px 0;font:inherit;color:#1a1a1a;cursor:pointer;text-align:left}
 .ck-totbar .ck-thumb{width:56px;height:56px}
+.ck-stack{position:relative;width:64px;height:60px;flex:none}
+.ck-stack .ck-thumb{position:absolute;left:0;bottom:0}
+.ck-stack-back{position:absolute;right:0;top:0;width:50px;height:50px;object-fit:cover;border-radius:7px;border:1px solid #e0e0e0;background:#fff;transform:rotate(6deg);opacity:.9}
 .ck-totbar-txt{flex:1;display:flex;flex-direction:column;line-height:1.2}
 .ck-totbar-txt b{font-size:19px;font-weight:600}
 .ck-totbar-txt small{color:#6b6b6b;font-size:13px}

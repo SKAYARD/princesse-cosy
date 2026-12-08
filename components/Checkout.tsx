@@ -331,7 +331,10 @@ function CheckoutForm({ intentId, clientSecret, priced }: { intentId: string; cl
 
           <div className="ck-bottom-sum">
             <button type="button" className="ck-totbar" onClick={() => setBottomOpen((o) => !o)} aria-expanded={bottomOpen}>
-              <span className="ck-thumb">{priced.lines[0]?.image && <img src={priced.lines[0].image} alt="" />}</span>
+              <span className={`ck-stack${priced.lines.length > 1 ? " multi" : ""}`}>
+                {priced.lines[1]?.image && <img className="ck-stack-back" src={priced.lines[1].image} alt="" />}
+                <span className="ck-thumb">{priced.lines[0]?.image && <img src={priced.lines[0].image} alt="" />}</span>
+              </span>
               <span className="ck-totbar-txt"><b>Total</b><small>{priced.lines.reduce((n, l) => n + l.quantity, 0)} articles</small></span>
               <span className="ck-totbar-price">
                 {priced.discount > 0 && <s>{euros(priced.subtotal)}</s>}
