@@ -140,6 +140,7 @@ function CheckoutForm({ intentId, clientSecret, priced }: { intentId: string; cl
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
   const [sumOpen, setSumOpen] = useState(false);
+  const [bottomOpen, setBottomOpen] = useState(false);
   const [expressReady, setExpressReady] = useState(false);
   const [touched, setTouched] = useState(false);
   const base = typeof location !== "undefined" ? location.origin : "";
@@ -256,7 +257,7 @@ function CheckoutForm({ intentId, clientSecret, priced }: { intentId: string; cl
                 business: { name: "Princesse Cosy" },
               })}
               options={{
-                buttonHeight: 48,
+                buttonHeight: 44,
                 buttonType: { applePay: "plain", googlePay: "plain", paypal: "paypal" },
                 buttonTheme: { paypal: "gold", applePay: "black", googlePay: "black" },
                 paymentMethodOrder: ["paypal", "apple_pay", "google_pay"],
@@ -307,7 +308,7 @@ function CheckoutForm({ intentId, clientSecret, priced }: { intentId: string; cl
               options={{
                 layout: { type: "accordion", defaultCollapsed: false, radios: "always", spacedAccordionItems: false },
                 paymentMethodOrder: ["card", "paypal", "klarna", "amazon_pay", "bancontact"],
-                wallets: { applePay: "never", googlePay: "never", link: "never" },
+                wallets: { applePay: "auto", googlePay: "auto", link: "never" },
                 fields: { billingDetails: { name: "never", email: "never", phone: "never", address: "never" } },
                 terms: { card: "never", paypal: "never", klarna: "never", bancontact: "never" },
               }}
@@ -320,7 +321,7 @@ function CheckoutForm({ intentId, clientSecret, priced }: { intentId: string; cl
           </label>
 
           <div className="ck-bottom-sum">
-            <Summary priced={priced} />
+            <Summary priced={priced} mobile open={bottomOpen} onToggle={() => setBottomOpen((o) => !o)} />
           </div>
 
           {msg && <p className="ck-error" role="alert">{msg}</p>}
