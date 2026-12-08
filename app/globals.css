@@ -796,15 +796,15 @@ main .pc4 h1{font-family:'DM Serif Display',Georgia,serif!important;font-weight:
 .ck-bottom-sum .ck-side{padding:0}
 .ck-desktop-sum{display:none}
 @media (min-width:1000px){
-  .ck-head{justify-content:flex-start;padding:22px 0;border-bottom:0}
-  .ck-head>*{margin-left:calc((100% - 1100px)/2 + 20px)}
-  .ck-head .ct{right:auto;left:calc(50% + 480px);margin-left:0}
+  .ck-head{justify-content:flex-start;max-width:1100px;margin:0 auto;padding:22px 20px;border-bottom:0}
+  .ck-head .ct{right:20px}
+  .ck-page{border-top:1px solid #e6e6e6;background:#fff}
   .ck-mobile-sum{display:none}
-  .ck-cols{grid-template-columns:minmax(0,1fr) 420px;align-items:start}
-  .ck-main{margin:0;padding:10px 44px 60px 20px;max-width:none;border-right:1px solid #e6e6e6}
+  .ck-cols{grid-template-columns:minmax(0,1fr) 420px;align-items:stretch}
+  .ck-main{margin:0;padding:10px 44px 60px 20px;max-width:none}
   .ck-bottom-sum{display:none}
-  .ck-desktop-sum{display:block;position:sticky;top:0;padding:30px 20px 30px 34px}
-  .ck-page{background:linear-gradient(90deg,#fff 50%,#f5f5f5 50%)}
+  .ck-desktop-sum{display:block;background:#f5f5f5;border-left:1px solid #e6e6e6;box-shadow:100vw 0 0 0 #f5f5f5;clip-path:inset(0 -100vw 0 0)}
+  .ck-desktop-sum .ck-side{position:sticky;top:0;padding:30px 20px 30px 34px}
   .ck-side{padding:0}
   .ck-express{margin-top:16px}
 }
