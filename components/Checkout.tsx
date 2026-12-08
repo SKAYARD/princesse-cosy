@@ -36,9 +36,9 @@ const COUNTRIES = [...SHIPPING_COUNTRIES]
   .sort((a, b) => (a.code === "FR" ? -1 : b.code === "FR" ? 1 : a.name.localeCompare(b.name, "fr")));
 
 interface Form {
-  email: string; country: string; firstName: string; lastName: string; line1: string; line2: string; postal: string; city: string; phone: string; terms: boolean;
+  email: string; country: string; firstName: string; lastName: string; line1: string; line2: string; postal: string; city: string; phone: string;
 }
-const EMPTY_FORM: Form = { email: "", country: "FR", firstName: "", lastName: "", line1: "", line2: "", postal: "", city: "", phone: "", terms: false };
+const EMPTY_FORM: Form = { email: "", country: "FR", firstName: "", lastName: "", line1: "", line2: "", postal: "", city: "", phone: "" };
 
 /** Page de paiement intégrée : panier → PaymentIntent → formulaire + Stripe Elements. */
 export function Checkout() {
@@ -220,7 +220,6 @@ function CheckoutForm({ intentId, clientSecret, priced }: { intentId: string; cl
     if (!form.postal.trim()) e.postal = "Saisissez un code postal";
     if (!form.city.trim()) e.city = "Saisissez une ville";
     if (form.phone.replace(/\D/g, "").length < 6) e.phone = "Saisissez un numéro de téléphone";
-    if (!form.terms) e.terms = "Veuillez accepter les conditions générales de vente";
     return e;
   }, [form]);
 
@@ -235,7 +234,7 @@ function CheckoutForm({ intentId, clientSecret, priced }: { intentId: string; cl
     setTouched(true);
     if (!stripe || !elements) return;
     if (Object.keys(errors).length) {
-      const first = document.querySelector(".ck-field.err input, .ck-field.err select, .ck-terms.err input") as HTMLElement | null;
+      const first = document.querySelector(".ck-field.err input, .ck-field.err select") as HTMLElement | null;
       first?.focus();
       setMsg("Vérifiez les champs en rouge.");
       return;
@@ -330,19 +329,24 @@ function CheckoutForm({ intentId, clientSecret, priced }: { intentId: string; cl
             />
           </section>
 
-          <label className={`ck-terms${touched && errors.terms ? " err" : ""}`}>
-            <input type="checkbox" checked={form.terms} onChange={set("terms")} />
-            <span>J&apos;accepte les <Link href="/cgv" target="_blank">conditions générales de vente</Link> et la <Link href="/retours" target="_blank">politique de retour</Link>.</span>
-          </label>
-
           <div className="ck-bottom-sum">
-            <Summary priced={priced} mobile open={bottomOpen} onToggle={() => setBottomOpen((o) => !o)} />
+            <button type="button" className="ck-totbar" onClick={() => setBottomOpen((o) => !o)} aria-expanded={bottomOpen}>
+              <span className="ck-thumb">{priced.lines[0]?.image && <img src={priced.lines[0].image} alt="" />}</span>
+              <span className="ck-totbar-txt"><b>Total</b><small>{priced.lines.reduce((n, l) => n + l.quantity, 0)} articles</small></span>
+              <span className="ck-totbar-price">
+                {priced.discount > 0 && <s>{euros(priced.subtotal)}</s>}
+                <span><small>EUR</small> <b>{euros(priced.total)}</b></span>
+              </span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" style={{ transform: bottomOpen ? "rotate(180deg)" : undefined }}><path d="M6 9l6 6 6-6" /></svg>
+            </button>
+            {bottomOpen && <div className="ck-sum-drop"><Summary priced={priced} /></div>}
           </div>
 
           {msg && <p className="ck-error" role="alert">{msg}</p>}
           <button type="submit" className="ck-btn ck-pay" disabled={busy || !stripe}>
             {busy ? "Paiement en cours…" : `Payer ${euros(priced.total)}`}
           </button>
+          <p className="ck-consent">En validant, vous acceptez nos <Link href="/cgv" target="_blank">conditions générales de vente</Link> et notre <Link href="/retours" target="_blank">politique de retour</Link>.</p>
           <p className="ck-secure">🔒 Paiement sécurisé par Stripe</p>
           <p className="ck-links"><Link href="/retours">Politique de remboursement</Link><Link href="/livraison">Livraison</Link><Link href="/confidentialite">Confidentialité</Link><Link href="/cgv">CGV</Link></p>
         </form>
