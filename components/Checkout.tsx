@@ -4,7 +4,7 @@ import Link from "next/link";
 import { loadStripe, type StripeElementsOptions, type StripeExpressCheckoutElementConfirmEvent } from "@stripe/stripe-js";
 import { Elements, ExpressCheckoutElement, PaymentElement, useElements, useStripe } from "@stripe/react-stripe-js";
 import { useCart } from "@/lib/cart-store";
-import { euros, SHIPPING_COUNTRIES, type PricedCart } from "@/lib/catalog";
+import { euros, SHIPPING_COUNTRIES, type CartInput as Cart, type PricedCart } from "@/lib/catalog";
 import { track } from "@/components/Track";
 
 const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || "");
@@ -35,31 +35,29 @@ const COUNTRIES = [...SHIPPING_COUNTRIES]
   .map((c) => ({ code: c, name: countryNames?.of(c) ?? c }))
   .sort((a, b) => (a.code === "FR" ? -1 : b.code === "FR" ? 1 : a.name.localeCompare(b.name, "fr")));
 
+interface Details { email: string; name: string; phone: string; shipping: Record<string, string | undefined> }
+
 interface Form {
   email: string; country: string; firstName: string; lastName: string; line1: string; line2: string; postal: string; city: string; phone: string;
 }
 const EMPTY_FORM: Form = { email: "", country: "FR", firstName: "", lastName: "", line1: "", line2: "", postal: "", city: "", phone: "" };
 
-/** Page de paiement intégrée : panier → PaymentIntent → formulaire + Stripe Elements. */
+/** Page de paiement intégrée : les Elements s'affichent tout de suite (mode différé),
+ *  le PaymentIntent n'est créé qu'au moment où le client valide. */
 export function Checkout() {
   const { cart, priced } = useCart();
-  const [intent, setIntent] = useState<{ id: string; clientSecret: string; priced: PricedCart } | null>(null);
-  const [err, setErr] = useState("");
   const [ready, setReady] = useState(false);
-  const started = useRef(false);
+  const tracked = useRef(false);
 
   useEffect(() => { setReady(true); }, []);
   useEffect(() => {
-    if (!ready || started.current || cart.robes.length === 0) return;
-    started.current = true;
+    if (!ready || tracked.current || cart.robes.length === 0) return;
+    tracked.current = true;
     track("begin_checkout", priced?.total);
-    fetch("/api/payment-intent", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ cart }) })
-      .then(async (r) => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Erreur"); setIntent(j); })
-      .catch((e) => setErr((e as Error).message));
   }, [ready, cart, priced]);
 
   if (!ready) return <div className="ck-wrap"><p className="ck-muted">Chargement…</p></div>;
-  if (cart.robes.length === 0) {
+  if (cart.robes.length === 0 || !priced) {
     return (
       <div className="ck-wrap ck-empty">
         <h1>Votre panier est vide</h1>
@@ -68,13 +66,11 @@ export function Checkout() {
       </div>
     );
   }
-  if (err) return <div className="ck-wrap ck-empty"><h1>Paiement indisponible</h1><p>{err}</p><Link href="/?panier=1" className="ck-btn">Retour au panier</Link></div>;
-  if (!intent) return <div className="ck-wrap"><p className="ck-muted">Préparation du paiement sécurisé…</p></div>;
 
-  const options: StripeElementsOptions = { clientSecret: intent.clientSecret, appearance: APPEARANCE, locale: "fr", loader: "auto" };
+  const options: StripeElementsOptions = { mode: "payment", amount: priced.total, currency: "eur", appearance: APPEARANCE, locale: "fr", loader: "always" };
   return (
     <Elements stripe={stripePromise} options={options}>
-      <CheckoutForm intentId={intent.id} clientSecret={intent.clientSecret} priced={intent.priced} />
+      <CheckoutForm cart={cart} priced={priced} />
     </Elements>
   );
 }
@@ -134,9 +130,9 @@ function Field({ k, label, type, auto, half, value, onChange, error }: { k: keyo
 
 /** Boutons express (PayPal, Apple Pay, Google Pay) dans leur propre groupe Elements,
  *  pour que le Payment Element continue d'afficher Apple Pay / Google Pay dans sa liste. */
-function ExpressPay({ clientSecret, priced, saveDetails, setMsg, base }: {
-  clientSecret: string; priced: PricedCart; base: string; setMsg: (m: string) => void;
-  saveDetails: (d: { email: string; name: string; phone: string; shipping: Record<string, string | undefined> }) => Promise<void>;
+function ExpressPay({ priced, createIntent, setMsg, base }: {
+  priced: PricedCart; base: string; setMsg: (m: string) => void;
+  createIntent: (d: Details) => Promise<string>;
 }) {
   const stripe = useStripe();
   const elements = useElements();
@@ -150,7 +146,9 @@ function ExpressPay({ clientSecret, priced, saveDetails, setMsg, base }: {
       const ship = ev.shippingAddress;
       const bill = ev.billingDetails;
       const addr = ship?.address ?? bill?.address;
-      await saveDetails({
+      const { error: subErr } = await elements.submit();
+      if (subErr) throw new Error(subErr.message || "Paiement impossible.");
+      const clientSecret = await createIntent({
         email: bill?.email || "",
         name: ship?.name || bill?.name || "",
         phone: bill?.phone || "",
@@ -197,7 +195,7 @@ function ExpressPay({ clientSecret, priced, saveDetails, setMsg, base }: {
   );
 }
 
-function CheckoutForm({ intentId, clientSecret, priced }: { intentId: string; clientSecret: string; priced: PricedCart }) {
+function CheckoutForm({ cart, priced }: { cart: Cart; priced: PricedCart }) {
   const stripe = useStripe();
   const elements = useElements();
   const [form, setForm] = useState<Form>(EMPTY_FORM);
@@ -207,6 +205,11 @@ function CheckoutForm({ intentId, clientSecret, priced }: { intentId: string; cl
   const [bottomOpen, setBottomOpen] = useState(false);
   const [touched, setTouched] = useState(false);
   const base = typeof location !== "undefined" ? location.origin : "";
+  useEffect(() => {
+    const onShow = (e: PageTransitionEvent) => { if (e.persisted) { setBusy(false); setMsg(""); } };
+    window.addEventListener("pageshow", onShow);
+    return () => window.removeEventListener("pageshow", onShow);
+  }, []);
 
   const set = (k: keyof Form) => (e: { target: { value: string; checked?: boolean; type?: string } }) =>
     setForm((f) => ({ ...f, [k]: e.target.type === "checkbox" ? !!e.target.checked : e.target.value }));
@@ -223,11 +226,13 @@ function CheckoutForm({ intentId, clientSecret, priced }: { intentId: string; cl
     return e;
   }, [form]);
 
-  const saveDetails = useCallback(async (d: { email: string; name: string; phone: string; shipping: Record<string, string | undefined> }) => {
-    const r = await fetch("/api/payment-intent", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: intentId, clientSecret, ...d }) });
+  // Crée le PaymentIntent côté serveur (montant recalculé depuis le panier) et renvoie son client_secret.
+  const createIntent = useCallback(async (d: Details) => {
+    const r = await fetch("/api/payment-intent", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ cart, ...d }) });
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(j.error || "Impossible d'enregistrer vos coordonnées");
-  }, [intentId, clientSecret]);
+    if (!r.ok || !j.clientSecret) throw new Error(j.error || "Impossible de démarrer le paiement. Réessayez.");
+    return j.clientSecret as string;
+  }, [cart]);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -244,7 +249,7 @@ function CheckoutForm({ intentId, clientSecret, priced }: { intentId: string; cl
       const { error: subErr } = await elements.submit();
       if (subErr) throw new Error(subErr.message || "Vérifiez vos informations de paiement.");
       const name = `${form.firstName.trim()} ${form.lastName.trim()}`;
-      await saveDetails({
+      const clientSecret = await createIntent({
         email: form.email.trim(), name, phone: form.phone.trim(),
         shipping: { line1: form.line1.trim(), line2: form.line2.trim() || undefined, postal_code: form.postal.trim(), city: form.city.trim(), country: form.country },
       });
@@ -278,8 +283,8 @@ function CheckoutForm({ intentId, clientSecret, priced }: { intentId: string; cl
       <Summary priced={priced} mobile open={sumOpen} onToggle={() => setSumOpen((o) => !o)} />
       <div className="ck-cols">
         <form className="ck-main" onSubmit={onSubmit} noValidate>
-          <Elements stripe={stripePromise} options={{ clientSecret, appearance: APPEARANCE, locale: "fr" }}>
-            <ExpressPay clientSecret={clientSecret} priced={priced} saveDetails={saveDetails} setMsg={setMsg} base={base} />
+          <Elements stripe={stripePromise} options={{ mode: "payment", amount: priced.total, currency: "eur", appearance: APPEARANCE, locale: "fr" }}>
+            <ExpressPay priced={priced} createIntent={createIntent} setMsg={setMsg} base={base} />
           </Elements>
 
           <section className="ck-sec">

@@ -1,5 +1,6 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { useCart, MAX_ROBES } from "@/lib/cart-store";
 import { ADDONS, POWERBANK_PRICE, ROBE_PRICE, ROBES, euros, type RobeId } from "@/lib/catalog";
 import { PaymentIcons } from "./PaymentIcons";
@@ -13,6 +14,7 @@ const BADGE = <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke
 
 export function CartDrawer() {
   const { cart, count, open, setOpen, update, priced } = useCart();
+  const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
 
@@ -34,6 +36,20 @@ export function CartDrawer() {
     setBusy(true); setErr("");
     location.href = "/paiement";
   }
+  // Retour arrière depuis la page de paiement : Safari restaure la page telle quelle → on réarme le bouton.
+  useEffect(() => {
+    const onShow = (e: PageTransitionEvent) => { if (e.persisted) { setBusy(false); setErr(""); } };
+    window.addEventListener("pageshow", onShow);
+    return () => window.removeEventListener("pageshow", onShow);
+  }, []);
+  // Précharge la page de paiement et Stripe dès que le panier s'ouvre.
+  useEffect(() => {
+    if (!open) return;
+    router.prefetch("/paiement");
+    if (!document.querySelector('link[href="https://js.stripe.com/v3"]')) {
+      const l = document.createElement("link"); l.rel = "preload"; l.as = "script"; l.href = "https://js.stripe.com/v3"; document.head.appendChild(l);
+    }
+  }, [open, router]);
 
   const gifts = priced?.lines.filter((l) => l.kind === "gift") ?? [];
   const savings = (priced?.discount ?? 0) + gifts.reduce((s, g) => s + (g.compareAmount ?? 0), 0);
