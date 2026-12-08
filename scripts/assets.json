@@ -1,0 +1,28 @@
+{
+  "base": "https://cdn.shopify.com/s/files/1/1106/5478/3826/files/",
+  "theme": "https://www.princessecosy.com/cdn/shop/t/9/assets/",
+  "images": {
+    "peignoir-blanche-neige": "hf_20261012_172253_2f3cbcda-80b7-45b2-a464-4a38094b312f.png",
+    "peignoir-tiana": "hf_20261012_172253_a2ecd6e0-137e-4cbf-b102-5d3e9791e187.png",
+    "peignoir-cendrillon": "hf_20261012_172253_a8375db9-0998-4bc2-8dec-3ecdf54e4b95.png",
+    "peignoir-belle": "hf_20261012_172253_81ba8d76-5974-40d5-8e61-9bcc41ef451d.png",
+    "peignoir-raiponce": "pcfr-modele-raiponce-v2.jpg",
+    "info-chaleur": "hf_20261012_115556_1bfd9222-8f96-4ac6-808b-fd06b081afe8.png",
+    "info-interieur": "hf_20261012_114027_1a3092eb-0bb0-46f3-b48b-eead32547add.png",
+    "info-boite": "hf_20261012_114027_2e8fc519-6800-4905-92c4-b513c8bdd66e.png?v=1791844370",
+    "batterie": "hf_20261012_160356_3014eafb-afb9-4ec7-b40c-a9e1c6242b9b.png",
+    "masque": "hf_20261012_160355_71bc8761-b126-4e76-a0cd-64aa509471f4.png",
+    "chaussettes": "hf_20261012_160355_5740b307-7f17-4be0-b90e-bc6c80972a72.png",
+    "etape-1": "pcfr-portrait-etape-1.png",
+    "etape-2": "pcfr-portrait-etape-2.png?v=1791844610",
+    "etape-3": "pcfr-portrait-etape-3.png",
+    "lavage-1": "pcfr-portrait-lavage-1.png",
+    "lavage-2": "pcfr-lavage-2.png",
+    "chaleur": "pcfr-chaleur-paysage.png?v=1791833998",
+    "story": "pcfr-story.png",
+    "avis-01": "pcfr-avis-01.jpg", "avis-02": "pcfr-avis-02.jpg", "avis-03": "pcfr-avis-03.jpg", "avis-04": "pcfr-avis-04.jpg",
+    "avis-05": "pcfr-avis-05.jpg", "avis-06": "pcfr-avis-06.jpg", "avis-07": "pcfr-avis-07.jpg", "avis-08": "pcfr-avis-08.jpg",
+    "avis-09": "pcfr-avis-09.jpg", "avis-10": "pcfr-avis-10.jpg", "avis-11": "pcfr-avis-11.jpg"
+  },
+  "themeAssets": { "favicon.png": "pc-favicon.png", "video/reel-0.mp4": "pcfr-reel-fr-0.mp4", "video/reel-1.mp4": "pcfr-reel-fr-1.mp4", "video/reel-2.mp4": "pcfr-reel-fr-2.mp4", "video/reel-3.mp4": "pcfr-reel-fr-3.mp4" }
+}

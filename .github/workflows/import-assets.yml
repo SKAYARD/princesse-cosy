@@ -1,0 +1,23 @@
+name: Importer les visuels
+on:
+  workflow_dispatch:
+  push:
+    paths: ["scripts/assets.json", "scripts/import-assets.mjs", ".github/workflows/import-assets.yml"]
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-save sharp
+      - run: node scripts/import-assets.mjs
+      - name: Commit
+        run: |
+          git config user.name "princesse-cosy-bot"
+          git config user.email "bot@princessecosy.com"
+          git add public
+          git diff --cached --quiet || git commit -m "Import des visuels depuis Shopify"
+          git push
