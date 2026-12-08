@@ -260,7 +260,7 @@ function CheckoutForm({ intentId, clientSecret, priced }: { intentId: string; cl
                 buttonType: { applePay: "plain", googlePay: "plain", paypal: "paypal" },
                 buttonTheme: { paypal: "gold", applePay: "black", googlePay: "black" },
                 paymentMethodOrder: ["paypal", "apple_pay", "google_pay"],
-                paymentMethods: { link: "never", amazonPay: "never", klarna: "never" },
+                paymentMethods: { link: "never", amazonPay: "never", klarna: "never", applePay: "always", googlePay: "always" },
                 layout: { maxColumns: 3, maxRows: 1 },
               }}
             />
