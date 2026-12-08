@@ -35,6 +35,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
         </select>
         <input name="q" defaultValue={q} placeholder="N° de commande, e-mail, nom, suivi…" style={{ flex: 1, minWidth: 220 }} />
         <button>Filtrer</button>
+        <a className="btn sec" href="/admin/export?type=fournisseur">Export fournisseur (à expédier)</a>
         <Link className="btn sec" href="/admin/suivi">Importer les suivis</Link>
       </form>
       {orders.length === 0 ? (

@@ -6,6 +6,7 @@ import { COUNTDOWN_LABEL, FAQ, REVIEW_STATS, STEPS } from "@/lib/content";
 import { Header } from "./Header";
 import { Reels } from "./Reels";
 import { Reviews } from "./Reviews";
+import { track } from "./Track";
 
 const GALLERY = [...ROBES.map((r) => ({ src: r.image, label: r.name, robe: r.id as RobeId | null })), ...GALLERY_EXTRA.map((g) => ({ src: g.image, label: g.label, robe: null as RobeId | null }))];
 
@@ -82,7 +83,7 @@ export function Landing() {
     const p = [...pbs]; while (p.length < nq) p.push(allOn); p.length = nq;
     setQ(nq); setMods(m); setPbs(p);
   }
-  function add() { addSelection(mods.map((k) => ROBES[k].id), nb); }
+  function add() { track("add_to_cart", total); addSelection(mods.map((k) => ROBES[k].id), nb); }
 
   const per = (n: number) => euros(Math.round(tot(n) / n)) + " le peignoir";
 

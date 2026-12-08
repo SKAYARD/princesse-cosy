@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useCart, MAX_ROBES } from "@/lib/cart-store";
 import { ADDONS, POWERBANK_PRICE, ROBE_PRICE, ROBES, euros, type RobeId } from "@/lib/catalog";
 import { PaymentIcons } from "./PaymentIcons";
+import { track } from "./Track";
 
 const TRASH = <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" /></svg>;
 const TAG = <svg width="9" height="9" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h8l10 10-8 8L3 11V3zm5 3a2 2 0 100 4 2 2 0 000-4z" /></svg>;
@@ -31,6 +32,7 @@ export function CartDrawer() {
 
   async function checkout() {
     setBusy(true); setErr("");
+    track("begin_checkout", priced?.total);
     try {
       const r = await fetch("/api/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cart) });
       const j = await r.json();

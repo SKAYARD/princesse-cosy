@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import "./globals.css";
 import { CartProvider } from "@/lib/cart-store";
 import { CartDrawer } from "@/components/CartDrawer";
+import { Track } from "@/components/Track";
 
 const SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.princessecosy.com").replace(/\/$/, "");
 
@@ -27,6 +28,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <CartProvider>
           <main>{children}</main>
           <CartDrawer />
+          <Track />
         </CartProvider>
       </body>
     </html>

@@ -48,3 +48,17 @@
 .adm pre{background:#2a1522;color:#fbe7f0;padding:12px;border-radius:10px;overflow:auto;font-size:12px}
 .adm .muted{color:#7a5a68;font-size:12px}
 .adm .ev{font-size:12px;color:#7a5a68;margin:0;padding:6px 0;border-bottom:1px dashed #eee}
+.adm .dl{font-size:11px;font-weight:800;margin-left:6px}
+.adm .dl.up{color:#2e8b57}.adm .dl.down{color:#b3261e}
+.adm .chart{display:flex;align-items:flex-end;gap:3px;height:180px;padding:6px 0 0}
+.adm .chart .col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;min-width:0}
+.adm .chart .bars{flex:1;display:flex;align-items:flex-end;gap:1px}
+.adm .chart .bars i{flex:1;display:block;border-radius:3px 3px 0 0;min-height:1px}
+.adm .chart .bars i.v{background:#e7b3c8}.adm .chart .bars i.o{background:#c9306d}
+.adm .chart small{display:block;font-size:9px;color:#7a5a68;text-align:center;height:14px;white-space:nowrap;overflow:hidden}
+.adm .lg{display:inline-block;width:10px;height:10px;border-radius:2px;vertical-align:-1px}
+.adm .lg.v{background:#e7b3c8}.adm .lg.o{background:#c9306d}
+.adm .fn{display:grid;grid-template-columns:130px 1fr 110px;gap:10px;align-items:center;margin:8px 0;font-size:13px}
+.adm .fn .fb{height:12px;background:#f3e3e9;border-radius:99px;overflow:hidden}
+.adm .fn .fb i{display:block;height:100%;background:linear-gradient(90deg,#c9306d,#d9bc82);border-radius:99px}
+.adm .fn b{text-align:right}.adm .fn small{color:#7a5a68;font-weight:400}

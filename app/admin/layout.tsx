@@ -14,6 +14,8 @@ export default async function AdminLayout({ children }: { children: ReactNode })
         {logged && (
           <nav>
             <Link href="/admin">Commandes</Link>
+            <Link href="/admin/statistiques">Statistiques</Link>
+            <a href="/admin/export?type=fournisseur">Export fournisseur</a>
             <Link href="/admin/suivi">Importer les suivis</Link>
             <a href="/admin/export">Export CSV</a>
             <Link href="/" target="_blank">Voir le site</Link>

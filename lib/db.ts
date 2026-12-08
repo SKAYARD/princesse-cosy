@@ -93,6 +93,20 @@ CREATE TABLE IF NOT EXISTS login_attempts (
 );
 CREATE INDEX IF NOT EXISTS login_attempts_ip_idx ON login_attempts (ip, at DESC);
 
+CREATE TABLE IF NOT EXISTS hits (
+  id BIGSERIAL PRIMARY KEY,
+  type TEXT NOT NULL,
+  sid TEXT NOT NULL,
+  path TEXT,
+  ref TEXT,
+  source TEXT,
+  value INTEGER,
+  ua_mobile BOOLEAN,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX IF NOT EXISTS hits_created_idx ON hits (created_at DESC);
+CREATE INDEX IF NOT EXISTS hits_type_idx ON hits (type, created_at DESC);
+
 CREATE TABLE IF NOT EXISTS contact_messages (
   id SERIAL PRIMARY KEY,
   name TEXT,
