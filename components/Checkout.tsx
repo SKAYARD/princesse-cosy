@@ -289,7 +289,7 @@ function CheckoutForm({ cart, priced }: { cart: Cart; priced: PricedCart }) {
 
           <section className="ck-sec">
             <h2>Contact</h2>
-            <F k="email" label="Adresse e-mail" type="email" auto="email" />
+            {F({ k: "email", label: "Adresse e-mail", type: "email", auto: "email" })}
           </section>
 
           <section className="ck-sec">
@@ -301,16 +301,16 @@ function CheckoutForm({ cart, priced }: { cart: Cart; priced: PricedCart }) {
               <span>Pays/région</span>
             </label>
             <div className="ck-row">
-              <F k="firstName" label="Prénom" auto="given-name" half />
-              <F k="lastName" label="Nom" auto="family-name" half />
+              {F({ k: "firstName", label: "Prénom", auto: "given-name", half: true })}
+              {F({ k: "lastName", label: "Nom", auto: "family-name", half: true })}
             </div>
-            <F k="line1" label="Adresse" auto="address-line1" />
-            <F k="line2" label="Appartement, suite, etc. (facultatif)" auto="address-line2" />
+            {F({ k: "line1", label: "Adresse", auto: "address-line1" })}
+            {F({ k: "line2", label: "Appartement, suite, etc. (facultatif)", auto: "address-line2" })}
             <div className="ck-row">
-              <F k="postal" label="Code postal" auto="postal-code" half />
-              <F k="city" label="Ville" auto="address-level2" half />
+              {F({ k: "postal", label: "Code postal", auto: "postal-code", half: true })}
+              {F({ k: "city", label: "Ville", auto: "address-level2", half: true })}
             </div>
-            <F k="phone" label="Téléphone" type="tel" auto="tel" />
+            {F({ k: "phone", label: "Téléphone", type: "tel", auto: "tel" })}
           </section>
 
           <section className="ck-sec">
