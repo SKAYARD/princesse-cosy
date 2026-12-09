@@ -1,4 +1,5 @@
 "use client";
+import { loadStripe } from "@stripe/stripe-js";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { type CartInput, type RobeId, priceCart, robeById } from "@/lib/catalog";
 
@@ -22,6 +23,9 @@ interface Ctx {
   priced: ReturnType<typeof priceCart> | null;
 }
 const C = createContext<Ctx | null>(null);
+
+/** Stripe.js est chargé en tâche de fond dès l'arrivée sur le site : la page de paiement s'ouvre alors sans attente. */
+export const stripePromise = typeof window !== "undefined" ? loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || "") : null;
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [cart, setCart] = useState<CartInput>(EMPTY);

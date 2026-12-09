@@ -753,6 +753,10 @@ body:has(.ck-page){background:#fff}
 .ck-radio{width:18px;height:18px;border-radius:50%;border:5px solid #1a1a1a;box-sizing:border-box;background:#fff;flex:none}
 .ck-express{margin-top:4px}
 .ck-express.hidden{display:none}
+.ck-express.loading .__PrivateStripeElement,.ck-express.loading iframe{position:absolute;opacity:0;pointer-events:none}
+.ck-express-skel{display:flex;gap:10px}
+.ck-express-skel span{flex:1;height:44px;border-radius:6px;background:linear-gradient(90deg,#eee 25%,#f6f6f6 50%,#eee 75%);background-size:200% 100%;animation:ck-sh 1.2s infinite}
+@keyframes ck-sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
 .ck-express-title{text-align:center;color:#6b6b6b;font-size:13px;margin:2px 0 10px}
 .ck-or{display:flex;align-items:center;gap:14px;color:#6b6b6b;font-size:12px;margin:16px 0 0}
 .ck-or::before,.ck-or::after{content:"";flex:1;height:1px;background:#dcdcdc}

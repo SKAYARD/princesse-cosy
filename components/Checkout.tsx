@@ -8,6 +8,7 @@ import { euros, SHIPPING_COUNTRIES, type CartInput as Cart, type PricedCart } fr
 import { track } from "@/components/Track";
 
 const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || "");
+// (même clé, même script : loadStripe renvoie l'instance déjà chargée par cart-store)
 
 const APPEARANCE: StripeElementsOptions["appearance"] = {
   theme: "stripe",
@@ -158,8 +159,9 @@ function ExpressPay({ priced, createIntent, setMsg, base }: {
   }
 
   return (
-    <section className={`ck-express${expressReady ? "" : " hidden"}`}>
+    <section className={`ck-express${expressReady ? "" : " loading"}`}>
             <p className="ck-express-title">Paiement express</p>
+            {!expressReady && <div className="ck-express-skel"><span /><span /></div>}
             <ExpressCheckoutElement
               onConfirm={onExpressConfirm}
               onReady={({ availablePaymentMethods }) => setExpressReady(!!availablePaymentMethods)}
