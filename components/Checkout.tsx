@@ -37,11 +37,11 @@ const EMPTY_FORM: Form = { email: "" };
 /** Page de paiement intégrée : les Elements s'affichent tout de suite (mode différé),
  *  le PaymentIntent n'est créé qu'au moment où le client valide. */
 export function Checkout() {
-  const { cart, priced } = useCart();
+  const { cart, priced, setOpen } = useCart();
   const [ready, setReady] = useState(false);
   const tracked = useRef(false);
 
-  useEffect(() => { setReady(true); }, []);
+  useEffect(() => { setReady(true); setOpen(false); }, [setOpen]);
   useEffect(() => {
     if (!ready || tracked.current || cart.robes.length === 0) return;
     tracked.current = true;
