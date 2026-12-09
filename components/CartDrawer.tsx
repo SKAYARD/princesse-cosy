@@ -34,8 +34,7 @@ export function CartDrawer() {
 
   function checkout() {
     setBusy(true); setErr("");
-    router.push("/paiement");
-    setTimeout(() => { setOpen(false); setBusy(false); }, 400);
+    location.href = "/paiement";
   }
   // Retour arrière depuis la page de paiement : Safari restaure la page telle quelle → on réarme le bouton.
   useEffect(() => {
