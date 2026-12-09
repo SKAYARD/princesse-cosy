@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from "next/server";
-import type Stripe from "stripe";
 import { stripe } from "@/lib/stripe";
 import { normalizeCart, priceCart, SHIPPING_COUNTRIES } from "@/lib/catalog";
 
@@ -41,7 +40,7 @@ export async function POST(req: NextRequest) {
   if (!(SHIPPING_COUNTRIES as readonly string[]).includes(country)) errors.push("Pays non livrable");
   if (errors.length) return NextResponse.json({ error: errors.join(", ") }, { status: 400 });
 
-  const shipping: Stripe.PaymentIntentCreateParams.Shipping = {
+  const shipping = {
     name,
     phone: phone || undefined,
     address: {
@@ -60,7 +59,8 @@ export async function POST(req: NextRequest) {
       currency: "eur",
       automatic_payment_methods: { enabled: true },
       receipt_email: email,
-      shipping,
+      // L'adresse est posée par Stripe.js à la confirmation (Address Element / confirmParams.shipping) ;
+      // elle est aussi gardée en métadonnée par sécurité.
       description: `Princesse Cosy – ${priced.bundle} peignoir${priced.bundle > 1 ? "s" : ""}`,
       metadata: {
         source: "site",
@@ -69,6 +69,7 @@ export async function POST(req: NextRequest) {
         discount: String(priced.discount),
         subtotal: String(priced.subtotal),
         email, name, phone,
+        shipping: JSON.stringify(shipping),
       },
     });
     return NextResponse.json({ id: pi.id, clientSecret: pi.client_secret });

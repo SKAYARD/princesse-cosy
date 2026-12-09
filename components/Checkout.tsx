@@ -149,7 +149,11 @@ function ExpressPay({ priced, createIntent, setMsg, base }: {
       const { error } = await stripe.confirmPayment({
         elements,
         clientSecret,
-        confirmParams: { return_url: `${base}/merci`, receipt_email: bill?.email || undefined },
+        confirmParams: {
+          return_url: `${base}/merci`,
+          receipt_email: bill?.email || undefined,
+          shipping: addr ? { name: ship?.name || bill?.name || "", phone: bill?.phone || undefined, address: { line1: addr.line1 || "", line2: addr.line2 || undefined, postal_code: addr.postal_code || "", city: addr.city || "", state: addr.state || undefined, country: addr.country || "" } } : undefined,
+        },
       });
       if (error) { ev.paymentFailed({ reason: "fail" }); setMsg(error.message || "Le paiement a échoué."); }
     } catch (e) {

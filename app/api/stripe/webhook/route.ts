@@ -68,10 +68,12 @@ async function createOrderFromIntent(intent: Stripe.PaymentIntent) {
     : [{ sku: "", name: pi.description || "Commande", quantity: 1, unitAmount: pi.amount, kind: "robe" }];
 
   const charge = pi.latest_charge && typeof pi.latest_charge !== "string" ? pi.latest_charge : null;
-  const addr = pi.shipping?.address ?? charge?.billing_details?.address ?? null;
-  const name = pi.shipping?.name || charge?.billing_details?.name || pi.metadata?.name || null;
+  let metaShip: { name?: string; phone?: string; address?: Stripe.Address } | null = null;
+  try { metaShip = pi.metadata?.shipping ? JSON.parse(pi.metadata.shipping) : null; } catch { metaShip = null; }
+  const addr = pi.shipping?.address ?? metaShip?.address ?? charge?.billing_details?.address ?? null;
+  const name = pi.shipping?.name || metaShip?.name || charge?.billing_details?.name || pi.metadata?.name || null;
   const email = pi.receipt_email || charge?.billing_details?.email || pi.metadata?.email || "";
-  const phone = pi.shipping?.phone || charge?.billing_details?.phone || pi.metadata?.phone || null;
+  const phone = pi.shipping?.phone || metaShip?.phone || charge?.billing_details?.phone || pi.metadata?.phone || null;
   const number = await nextOrderNumber();
 
   const rows = (await q.query(
