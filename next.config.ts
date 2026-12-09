@@ -12,6 +12,13 @@ const nextConfig: NextConfig = {
       { source: "/cart", destination: "/?panier=1", permanent: false },
       { source: "/products/:path*", destination: "/", permanent: true },
       { source: "/collections/:path*", destination: "/", permanent: true },
+      // Liens des anciens e-mails Shopify (suivi de commande, compte) → page de suivi
+      { source: "/_t/:path*", destination: "/suivi", permanent: false },
+      { source: "/account/:path*", destination: "/suivi", permanent: false },
+      { source: "/account", destination: "/suivi", permanent: false },
+      { source: "/orders/:path*", destination: "/suivi", permanent: false },
+      { source: "/checkouts/:path*", destination: "/?panier=1", permanent: false },
+      { source: "/policies/:path*", destination: "/cgv", permanent: false },
     ];
   },
   async headers() {

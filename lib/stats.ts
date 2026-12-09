@@ -12,6 +12,12 @@ export interface Stats {
   prev: { visitors: number; orders: number; revenue: number };
 }
 
+/** Visiteurs actifs : sessions ayant envoyé un événement dans les 5 dernières minutes. */
+export async function getLiveVisitors(): Promise<number> {
+  const [r] = (await sql().query("SELECT count(DISTINCT sid)::int AS n FROM hits WHERE created_at >= now() - interval '5 minutes'")) as Array<{ n: number }>;
+  return r?.n ?? 0;
+}
+
 export async function getStats(days: number): Promise<Stats> {
   const q = sql();
   const since = `now() - interval '${days} days'`;

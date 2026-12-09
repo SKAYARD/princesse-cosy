@@ -1,5 +1,5 @@
 import { requireAdmin } from "@/lib/admin-guard";
-import { getStats } from "@/lib/stats";
+import { getStats, getLiveVisitors } from "@/lib/stats";
 import { euros } from "@/lib/catalog";
 
 export const dynamic = "force-dynamic";
@@ -13,7 +13,7 @@ function delta(now: number, prev: number) {
 export default async function StatsPage({ searchParams }: { searchParams: Promise<{ j?: string }> }) {
   await requireAdmin();
   const days = Math.max(1, Math.min(365, Number((await searchParams).j) || 30));
-  const s = await getStats(days);
+  const [s, live] = await Promise.all([getStats(days), getLiveVisitors()]);
   const maxV = Math.max(1, ...s.series.map((d) => d.visitors));
   const maxO = Math.max(1, ...s.series.map((d) => d.orders));
   const label = (d: string) => new Date(d + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
@@ -26,7 +26,9 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
           {[7, 30, 90, 365].map((n) => <a key={n} className={`btn ${days === n ? "" : "sec"}`} href={`/admin/statistiques?j=${n}`}>{n === 365 ? "1 an" : `${n} jours`}</a>)}
         </div>
       </div>
+      <meta httpEquiv="refresh" content="60" />
       <div className="cards">
+        <div className="card live"><b><i className="dot" />{live}</b><span>En direct (5 dernières min)</span></div>
         <div className="card"><b>{s.visitors.toLocaleString("fr-FR")}</b><span>Visiteurs {delta(s.visitors, s.prev.visitors)}</span></div>
         <div className="card"><b>{s.views.toLocaleString("fr-FR")}</b><span>Pages vues</span></div>
         <div className="card"><b>{s.orders}</b><span>Commandes {delta(s.orders, s.prev.orders)}</span></div>
