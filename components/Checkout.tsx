@@ -128,7 +128,7 @@ function ExpressPay({ priced, createIntent, setMsg, base }: {
 }) {
   const stripe = useStripe();
   const elements = useElements();
-  const [expressReady, setExpressReady] = useState(false);
+  const [express, setExpress] = useState<"loading" | "ready" | "none">("loading");
 
   // Paiement express (Apple Pay, Google Pay, PayPal) : l'adresse vient du portefeuille.
   async function onExpressConfirm(ev: StripeExpressCheckoutElementConfirmEvent) {
@@ -159,12 +159,12 @@ function ExpressPay({ priced, createIntent, setMsg, base }: {
   }
 
   return (
-    <section className={`ck-express${expressReady ? "" : " loading"}`}>
+    <section className={`ck-express${express === "ready" ? "" : express === "none" ? " hidden" : " loading"}`}>
             <p className="ck-express-title">Paiement express</p>
-            {!expressReady && <div className="ck-express-skel"><span /><span /></div>}
+            {express === "loading" && <div className="ck-express-skel"><span /><span /></div>}
             <ExpressCheckoutElement
               onConfirm={onExpressConfirm}
-              onReady={({ availablePaymentMethods }) => setExpressReady(!!availablePaymentMethods)}
+              onReady={({ availablePaymentMethods }) => setExpress(availablePaymentMethods ? "ready" : "none")}
               onClick={({ resolve }) => resolve({
                 emailRequired: true,
                 phoneNumberRequired: true,
