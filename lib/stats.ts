@@ -18,10 +18,16 @@ export async function getLiveVisitors(): Promise<number> {
   return r?.n ?? 0;
 }
 
+/**
+ * days = 0 → « Aujourd'hui » (depuis minuit, heure de Paris), série par heure, comparaison avec hier.
+ * days ≥ 1 → N derniers jours, série par jour.
+ */
 export async function getStats(days: number): Promise<Stats> {
   const q = sql();
-  const since = `now() - interval '${days} days'`;
-  const prevSince = `now() - interval '${days * 2} days'`;
+  const today = days === 0;
+  const parisMidnight = `((now() AT TIME ZONE 'Europe/Paris')::date::timestamp AT TIME ZONE 'Europe/Paris')`;
+  const since = today ? parisMidnight : `now() - interval '${days} days'`;
+  const prevSince = today ? `(${parisMidnight} - interval '1 day')` : `now() - interval '${days * 2} days'`;
   const [h] = (await q.query(`
     SELECT
       count(*) FILTER (WHERE type='view')::int AS views,
@@ -33,12 +39,19 @@ export async function getStats(days: number): Promise<Stats> {
   const [o] = (await q.query(`SELECT count(*)::int AS n, coalesce(sum(total),0)::int AS revenue FROM orders WHERE created_at >= ${since} AND status NOT IN ('cancelled','refunded')`)) as Array<{ n: number; revenue: number }>;
   const [ph] = (await q.query(`SELECT count(DISTINCT sid) FILTER (WHERE type='view')::int AS visitors FROM hits WHERE created_at >= ${prevSince} AND created_at < ${since}`)) as Array<{ visitors: number }>;
   const [po] = (await q.query(`SELECT count(*)::int AS n, coalesce(sum(total),0)::int AS revenue FROM orders WHERE created_at >= ${prevSince} AND created_at < ${since} AND status NOT IN ('cancelled','refunded')`)) as Array<{ n: number; revenue: number }>;
-  const series = (await q.query(`
+  const series = today
+    ? ((await q.query(`
+    WITH d AS (SELECT generate_series(0, 23) AS h),
+    h AS (SELECT extract(hour FROM created_at AT TIME ZONE 'Europe/Paris')::int AS h, count(*) FILTER (WHERE type='view')::int AS views, count(DISTINCT sid) FILTER (WHERE type='view')::int AS visitors FROM hits WHERE created_at >= ${since} GROUP BY 1),
+    o AS (SELECT extract(hour FROM created_at AT TIME ZONE 'Europe/Paris')::int AS h, count(*)::int AS orders, coalesce(sum(total),0)::int AS revenue FROM orders WHERE created_at >= ${since} AND status NOT IN ('cancelled','refunded') GROUP BY 1)
+    SELECT lpad(d.h::text, 2, '0') || 'h' AS day, coalesce(h.views,0) AS views, coalesce(h.visitors,0) AS visitors, coalesce(o.orders,0) AS orders, coalesce(o.revenue,0) AS revenue
+    FROM d LEFT JOIN h ON h.h=d.h LEFT JOIN o ON o.h=d.h ORDER BY d.h`)) as DayRow[])
+    : ((await q.query(`
     WITH d AS (SELECT generate_series((now() AT TIME ZONE 'Europe/Paris')::date - ${days - 1}, (now() AT TIME ZONE 'Europe/Paris')::date, '1 day')::date AS day),
     h AS (SELECT (created_at AT TIME ZONE 'Europe/Paris')::date AS day, count(*) FILTER (WHERE type='view')::int AS views, count(DISTINCT sid) FILTER (WHERE type='view')::int AS visitors FROM hits WHERE created_at >= ${since} GROUP BY 1),
     o AS (SELECT (created_at AT TIME ZONE 'Europe/Paris')::date AS day, count(*)::int AS orders, coalesce(sum(total),0)::int AS revenue FROM orders WHERE created_at >= ${since} AND status NOT IN ('cancelled','refunded') GROUP BY 1)
     SELECT to_char(d.day,'YYYY-MM-DD') AS day, coalesce(h.views,0) AS views, coalesce(h.visitors,0) AS visitors, coalesce(o.orders,0) AS orders, coalesce(o.revenue,0) AS revenue
-    FROM d LEFT JOIN h ON h.day=d.day LEFT JOIN o ON o.day=d.day ORDER BY d.day`)) as DayRow[];
+    FROM d LEFT JOIN h ON h.day=d.day LEFT JOIN o ON o.day=d.day ORDER BY d.day`)) as DayRow[]);
   const sources = (await q.query(`
     WITH first AS (SELECT DISTINCT ON (sid) sid, source FROM hits WHERE created_at >= ${since} ORDER BY sid, created_at),
     buyers AS (SELECT DISTINCT sid FROM hits WHERE type='begin_checkout' AND created_at >= ${since})

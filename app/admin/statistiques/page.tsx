@@ -12,24 +12,26 @@ function delta(now: number, prev: number) {
 
 export default async function StatsPage({ searchParams }: { searchParams: Promise<{ j?: string }> }) {
   await requireAdmin();
-  const days = Math.max(1, Math.min(365, Number((await searchParams).j) || 30));
+  const jRaw = (await searchParams).j;
+  const days = jRaw === "0" ? 0 : Math.max(1, Math.min(365, Number(jRaw) || 30));
+  const today = days === 0;
   const [s, live] = await Promise.all([getStats(days), getLiveVisitors()]);
   const maxV = Math.max(1, ...s.series.map((d) => d.visitors));
   const maxO = Math.max(1, ...s.series.map((d) => d.orders));
-  const label = (d: string) => new Date(d + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
-  const step = Math.ceil(s.series.length / 8);
+  const label = (d: string) => today ? d : new Date(d + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+  const step = today ? 3 : Math.ceil(s.series.length / 8);
   return (
     <>
       <div className="bar" style={{ justifyContent: "space-between" }}>
         <h1 style={{ margin: 0 }}>Statistiques</h1>
         <div className="bar" style={{ margin: 0 }}>
-          {[7, 30, 90, 365].map((n) => <a key={n} className={`btn ${days === n ? "" : "sec"}`} href={`/admin/statistiques?j=${n}`}>{n === 365 ? "1 an" : `${n} jours`}</a>)}
+          {[0, 7, 30, 90, 365].map((n) => <a key={n} className={`btn ${days === n ? "" : "sec"}`} href={`/admin/statistiques?j=${n}`}>{n === 0 ? "Aujourd'hui" : n === 365 ? "1 an" : `${n} jours`}</a>)}
         </div>
       </div>
       <meta httpEquiv="refresh" content="60" />
       <div className="cards">
         <div className="card live"><b><i className="dot" />{live}</b><span>En direct (5 dernières min)</span></div>
-        <div className="card"><b>{s.visitors.toLocaleString("fr-FR")}</b><span>Visiteurs {delta(s.visitors, s.prev.visitors)}</span></div>
+        <div className="card"><b>{s.visitors.toLocaleString("fr-FR")}</b><span>Visiteurs {delta(s.visitors, s.prev.visitors)}{today && <small className="muted"> vs hier</small>}</span></div>
         <div className="card"><b>{s.views.toLocaleString("fr-FR")}</b><span>Pages vues</span></div>
         <div className="card"><b>{s.orders}</b><span>Commandes {delta(s.orders, s.prev.orders)}</span></div>
         <div className="card"><b>{euros(s.revenue)}</b><span>Chiffre d&apos;affaires {delta(s.revenue, s.prev.revenue)}</span></div>
@@ -39,7 +41,7 @@ export default async function StatsPage({ searchParams }: { searchParams: Promis
 
       <div className="grid2">
         <div className="box">
-          <h2 style={{ marginTop: 0 }}>Visiteurs et commandes par jour</h2>
+          <h2 style={{ marginTop: 0 }}>Visiteurs et commandes {today ? "par heure" : "par jour"}</h2>
           <div className="chart">
             {s.series.map((d, i) => (
               <div className="col" key={d.day} title={`${label(d.day)} · ${d.visitors} visiteurs · ${d.orders} commande${d.orders > 1 ? "s" : ""} · ${euros(d.revenue)}`}>
