@@ -258,7 +258,8 @@ function CheckoutForm({ cart, priced }: { cart: Cart; priced: PricedCart }) {
           payment_method_data: {
             billing_details: {
               name, email: form.email.trim(), phone,
-              address: { line1: v.address.line1, line2: v.address.line2 || undefined, postal_code: v.address.postal_code, city: v.address.city, state: v.address.state || undefined, country: v.address.country },
+              // Tous les champs doivent être fournis (chaîne vide si absent) car fields.billingDetails = "never".
+              address: { line1: v.address.line1 || "", line2: v.address.line2 || "", postal_code: v.address.postal_code || "", city: v.address.city || "", state: v.address.state || "", country: v.address.country || "" },
             },
           },
         },
