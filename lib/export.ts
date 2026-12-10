@@ -2,6 +2,7 @@ import * as XLSX from "xlsx";
 import type { OrderRow } from "@/lib/db";
 
 const ROBE_NAMES = ["Blanche-Neige", "Tiana", "Cendrillon", "Belle", "Raiponce"];
+const COUNTRY_EN: Record<string, string> = { FR: "France", BE: "Belgium", LU: "Luxembourg", CH: "Switzerland", DE: "Germany", ES: "Spain", IT: "Italy", NL: "Netherlands", MC: "Monaco", PT: "Portugal", AT: "Austria" };
 
 export function csvCell(v: unknown) {
   const s = v == null ? "" : String(v);
@@ -21,20 +22,20 @@ export function supplierRows(orders: OrderRow[]) {
         const model = ROBE_NAMES.find((n) => r.name.includes(n)) ?? r.name;
         const withPb = pbLeft > 0 ? 1 : 0; pbLeft -= withPb;
         rows.push({
-          "N° commande": o.number,
-          "Date": new Date(o.created_at).toLocaleDateString("fr-FR"),
-          "Nom": o.name ?? "",
-          "Adresse 1": a.line1 ?? "",
-          "Adresse 2": a.line2 ?? "",
-          "Code postal": a.postal_code ?? "",
-          "Ville": a.city ?? "",
-          "Pays": a.country ?? "",
-          "Téléphone": o.phone ?? "",
-          "E-mail": o.email,
-          "Modèle": model,
-          "Quantité": 1,
-          "Batterie": withPb,
-          "Total commande (€)": idx === 0 && k === 0 ? (o.total / 100).toFixed(2).replace(".", ",") : "",
+          "Order no.": o.number,
+          "Date": new Date(o.created_at).toISOString().slice(0, 10),
+          "Customer name": o.name ?? "",
+          "Address line 1": a.line1 ?? "",
+          "Address line 2": a.line2 ?? "",
+          "Postal code": a.postal_code ?? "",
+          "City": a.city ?? "",
+          "Country": COUNTRY_EN[a.country ?? ""] ?? (a.country ?? ""),
+          "Phone": o.phone ?? "",
+          "Email": o.email,
+          "Model": model,
+          "Quantity": 1,
+          "Battery (1 = yes)": withPb,
+          "Order total (EUR)": idx === 0 && k === 0 ? (o.total / 100).toFixed(2) : "",
         });
       }
     });
