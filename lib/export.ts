@@ -8,40 +8,31 @@ export function csvCell(v: unknown) {
   return /[";\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
-/** Export fournisseur : une ligne par peignoir, avec adresse complète et options. */
+/** Export fournisseur : une ligne par commande, modèles regroupés. */
 export function supplierRows(orders: OrderRow[]) {
-  const rows: Record<string, string | number>[] = [];
-  for (const o of orders) {
+  const COUNTRY: Record<string, string> = { FR: "France", BE: "Belgique", LU: "Luxembourg", CH: "Suisse", DE: "Allemagne", ES: "Espagne", IT: "Italie", NL: "Pays-Bas", MC: "Monaco", PT: "Portugal", AT: "Autriche" };
+  return orders.map((o) => {
     const a = (o.shipping ?? {}) as Record<string, string>;
-    const pb = o.items.filter((i) => i.kind === "powerbank").reduce((s, i) => s + i.quantity, 0);
     const robes = o.items.filter((i) => i.kind === "robe");
-    let pbLeft = pb;
-    robes.forEach((r, idx) => {
-      for (let k = 0; k < r.quantity; k++) {
-        const model = ROBE_NAMES.find((n) => r.name.includes(n)) ?? r.name;
-        const withPb = pbLeft > 0 ? 1 : 0; pbLeft -= withPb;
-        rows.push({
-          "N° commande": o.number,
-          "Date": new Date(o.created_at).toLocaleDateString("fr-FR"),
-          "Nom": o.name ?? "",
-          "Adresse 1": a.line1 ?? "",
-          "Adresse 2": a.line2 ?? "",
-          "Code postal": a.postal_code ?? "",
-          "Ville": a.city ?? "",
-          "Pays": a.country ?? "",
-          "Téléphone": o.phone ?? "",
-          "E-mail": o.email,
-          "Modèle": model,
-          "Quantité": 1,
-          "Batterie": withPb,
-          "Total commande (€)": (o.total / 100).toFixed(2).replace(".", ","),
-        });
-      }
-    });
-  }
-  return rows;
+    const models = robes.map((r) => { const m = ROBE_NAMES.find((n) => r.name.includes(n)) ?? r.name; return r.quantity > 1 ? `${r.quantity} × ${m}` : m; }).join(" + ");
+    return {
+      "N° commande": o.number,
+      "Date": new Date(o.created_at).toLocaleDateString("fr-FR"),
+      "Nom": o.name ?? "",
+      "Adresse 1": a.line1 ?? "",
+      "Adresse 2": a.line2 ?? "",
+      "Code postal": a.postal_code ?? "",
+      "Ville": a.city ?? "",
+      "Pays": COUNTRY[a.country ?? ""] ?? (a.country ?? ""),
+      "Téléphone": o.phone ?? "",
+      "E-mail": o.email,
+      "Modèles": models,
+      "Nb peignoirs": robes.reduce((s, r) => s + r.quantity, 0),
+      "Nb batteries": o.items.filter((i) => i.kind === "powerbank").reduce((s, i) => s + i.quantity, 0),
+      "Total commande (€)": (o.total / 100).toFixed(2).replace(".", ","),
+    } as Record<string, string | number>;
+  });
 }
-
 
 export function supplierWorkbook(orders: OrderRow[]): Buffer {
   const rows = supplierRows(orders);
