@@ -14,8 +14,6 @@ export function supplierRows(orders: OrderRow[]) {
   for (const o of orders) {
     const a = (o.shipping ?? {}) as Record<string, string>;
     const pb = o.items.filter((i) => i.kind === "powerbank").reduce((s, i) => s + i.quantity, 0);
-    const gifts = o.items.filter((i) => i.kind === "gift").map((i) => i.name).join(" + ");
-    const addons = o.items.filter((i) => i.kind === "addon").map((i) => i.name).join(" + ");
     const robes = o.items.filter((i) => i.kind === "robe");
     let pbLeft = pb;
     robes.forEach((r, idx) => {
@@ -36,8 +34,6 @@ export function supplierRows(orders: OrderRow[]) {
           "Modèle": model,
           "Quantité": 1,
           "Batterie": withPb ? "OUI" : "",
-          "Cadeaux (1 fois par commande)": idx === 0 && k === 0 ? gifts : "",
-          "Options": idx === 0 && k === 0 ? addons : "",
           "Total commande (€)": idx === 0 && k === 0 ? (o.total / 100).toFixed(2).replace(".", ",") : "",
           "Notes": idx === 0 && k === 0 ? (o.notes ?? "") : "",
         });
