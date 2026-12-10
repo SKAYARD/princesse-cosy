@@ -33,9 +33,8 @@ export function supplierRows(orders: OrderRow[]) {
           "E-mail": o.email,
           "Modèle": model,
           "Quantité": 1,
-          "Batterie": withPb ? "OUI" : "",
+          "Batterie": withPb,
           "Total commande (€)": idx === 0 && k === 0 ? (o.total / 100).toFixed(2).replace(".", ",") : "",
-          "Notes": idx === 0 && k === 0 ? (o.notes ?? "") : "",
         });
       }
     });
