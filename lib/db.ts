@@ -104,6 +104,8 @@ CREATE TABLE IF NOT EXISTS hits (
   ua_mobile BOOLEAN,
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+ALTER TABLE hits ADD COLUMN IF NOT EXISTS ua TEXT;
+ALTER TABLE hits ADD COLUMN IF NOT EXISTS lang TEXT;
 CREATE INDEX IF NOT EXISTS hits_created_idx ON hits (created_at DESC);
 CREATE INDEX IF NOT EXISTS hits_type_idx ON hits (type, created_at DESC);
 

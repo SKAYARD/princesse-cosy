@@ -15,7 +15,12 @@ export async function GET(req: NextRequest) {
   const topSids = await q.query(`SELECT sid, count(*)::int AS n, min(created_at) AS first, max(created_at) AS last, bool_or(ua_mobile) AS mobile FROM hits GROUP BY 1 ORDER BY n DESC LIMIT 15`);
   const live = await q.query(`SELECT count(DISTINCT sid)::int AS n FROM hits WHERE created_at >= now() - interval '5 minutes'`);
   const orders = await q.query(`SELECT id, number, email, status, total, created_at FROM orders ORDER BY id`);
-  return NextResponse.json({ byDay, bySource, byPath, topSids, live, orders });
+  const today = `((now() AT TIME ZONE 'Europe/Paris')::date::timestamp AT TIME ZONE 'Europe/Paris')`;
+  const todaySource = await q.query(`SELECT source, count(DISTINCT sid)::int AS sids, count(*)::int AS views FROM hits WHERE type='view' AND created_at >= ${today} GROUP BY 1 ORDER BY sids DESC`);
+  const todayDepth = await q.query(`WITH s AS (SELECT sid, count(*) AS n FROM hits WHERE type='view' AND created_at >= ${today} GROUP BY 1) SELECT count(*) FILTER (WHERE n=1)::int AS one_page, count(*) FILTER (WHERE n>1)::int AS multi FROM s`);
+  const todayUa = await q.query(`SELECT substring(coalesce(ua,'(inconnu)') from 1 for 60) AS ua, count(DISTINCT sid)::int AS sids FROM hits WHERE type='view' AND created_at >= ${today} GROUP BY 1 ORDER BY sids DESC LIMIT 12`);
+  const todayLang = await q.query(`SELECT coalesce(lang,'?') AS lang, count(DISTINCT sid)::int AS sids FROM hits WHERE type='view' AND created_at >= ${today} GROUP BY 1 ORDER BY sids DESC LIMIT 8`);
+  return NextResponse.json({ byDay, bySource, byPath, topSids, live, orders, todaySource, todayDepth, todayUa, todayLang });
 }
 
 export async function POST(req: NextRequest) {

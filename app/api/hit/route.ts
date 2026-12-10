@@ -25,7 +25,7 @@ function sourceOf(ref: string, qs: string): string {
 }
 
 export async function POST(req: NextRequest) {
-  let d: { type?: string; sid?: string; path?: string; ref?: string; qs?: string; value?: number };
+  let d: { type?: string; sid?: string; path?: string; ref?: string; qs?: string; value?: number; sw?: number; lang?: string };
   try { d = await req.json(); } catch { return NextResponse.json({ ok: false }, { status: 400 }); }
   const type = String(d.type || "");
   const sid = String(d.sid || "").slice(0, 40);
@@ -34,12 +34,13 @@ export async function POST(req: NextRequest) {
   if (path.startsWith("/admin")) return NextResponse.json({ ok: true });
   const ref = String(d.ref || "").slice(0, 300);
   const ua = req.headers.get("user-agent") || "";
-  if (/bot|crawl|spider|preview|vercel-screenshot|lighthouse/i.test(ua)) return NextResponse.json({ ok: true });
+  // Robots et outils : exclus (ils n'exécutent normalement pas le JS, mais certains le font).
+  if (!ua || /bot|crawl|spider|preview|vercel-screenshot|lighthouse|headless|facebookexternalhit|facebookcatalog|meta-externalagent|bytespider|petalbot|semrush|ahrefs|mj12|dataforseo|python|curl|wget|java\/|okhttp|axios|node-fetch|go-http|scrapy|phantom|slurp|applebot|duckduck|yandex|baidu|bingpreview|google-read-aloud|mediapartners|adsbot|pingdom|uptime|monitor/i.test(ua)) return NextResponse.json({ ok: true });
   const mobile = /Mobi|Android|iPhone/i.test(ua);
   const value = Number.isFinite(Number(d.value)) ? Math.round(Number(d.value)) : null;
   try {
     await ensureSchema();
-    await sql().query("INSERT INTO hits (type, sid, path, ref, source, value, ua_mobile) VALUES ($1,$2,$3,$4,$5,$6,$7)", [type, sid, path, ref || null, sourceOf(ref, String(d.qs || "")), value, mobile]);
+    await sql().query("INSERT INTO hits (type, sid, path, ref, source, value, ua_mobile, ua, lang) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9)", [type, sid, path, ref || null, sourceOf(ref, String(d.qs || "")), value, mobile, ua.slice(0, 300), String(d.lang || "").slice(0, 20)]);
   } catch (e) { console.error("hit", e); }
   return NextResponse.json({ ok: true });
 }
