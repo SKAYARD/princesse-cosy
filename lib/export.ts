@@ -34,7 +34,7 @@ export function supplierRows(orders: OrderRow[]) {
           "Modèle": model,
           "Quantité": 1,
           "Batterie": withPb,
-          "Total commande (€)": idx === 0 && k === 0 ? (o.total / 100).toFixed(2).replace(".", ",") : "",
+          "Total commande (€)": (o.total / 100).toFixed(2).replace(".", ","),
         });
       }
     });
