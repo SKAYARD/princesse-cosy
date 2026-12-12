@@ -31,7 +31,14 @@ export async function countByStatus(): Promise<Record<string, number>> {
   return Object.fromEntries(rows.map((r) => [r.status, r.n]));
 }
 
+/** Plusieurs numéros (colis séparés) peuvent être donnés séparés par virgule, « + » ou espace. */
+export function trackingNumbers(number: string): string[] {
+  return number.split(/[,+;\s]+/).map((x) => x.trim()).filter(Boolean);
+}
+
 export function trackingUrlFor(number: string, carrier?: string | null): string {
+  const parts = trackingNumbers(number);
+  if (parts.length > 1) return `https://t.17track.net/fr#nums=${parts.map(encodeURIComponent).join(",")}`;
   const n = encodeURIComponent(number.trim());
   const c = (carrier || "").toLowerCase();
   if (c.includes("colissimo") || c.includes("la poste")) return `https://www.laposte.fr/outils/suivre-vos-envois?code=${n}`;

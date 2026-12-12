@@ -84,7 +84,11 @@ export function shippedEmail(o: OrderRow) {
   const body = `
 ${h1(`${first ? esc(first) + ", votre" : "Votre"} peignoir est en route !`)}
 ${p(`Bonne nouvelle : votre commande <strong>${esc(o.number)}</strong> vient d'être expédiée.`)}
-${o.tracking_number ? p(`Numéro de suivi : <strong style="font-size:17px;letter-spacing:.04em">${esc(o.tracking_number)}</strong>${o.carrier ? `<br><span style="color:#7a5a68">Transporteur : ${esc(o.carrier)}</span>` : ""}`) : ""}
+${o.tracking_number ? (() => {
+    const nums = o.tracking_number.split(/[,+;\s]+/).filter(Boolean);
+    const multi = nums.length > 1;
+    return p(`${multi ? "Votre commande est envoyée en <strong>plusieurs colis</strong> (la batterie voyage séparément).<br>Numéros de suivi :" : "Numéro de suivi :"} ${nums.map((n) => `<strong style="font-size:17px;letter-spacing:.04em">${esc(n)}</strong>`).join(multi ? "<br>" : "")}${o.carrier ? `<br><span style="color:#7a5a68">Transporteur : ${esc(o.carrier)}</span>` : ""}`);
+  })() : ""}
 ${btn(url, "Suivre mon colis")}
 ${p(`<span style="font-size:13px;color:#7a5a68">Le suivi peut mettre 24 à 48 h à s'activer.</span>`)}
 <h2 style="margin:22px 0 6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#7a5a68">Adresse de livraison</h2>
