@@ -1,11 +1,4 @@
 import { Landing } from "@/components/Landing";
 import { Footer } from "@/components/Footer";
 
-export default function HomeEs() {
-  return (
-    <>
-      <Landing />
-      <Footer lang="es" />
-    </>
-  );
-}
+export default function Home() { return (<><Landing /><Footer lang="es" /></>); }

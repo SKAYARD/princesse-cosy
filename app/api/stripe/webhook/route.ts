@@ -3,6 +3,7 @@ import type Stripe from "stripe";
 import { stripe } from "@/lib/stripe";
 import { sql, ensureSchema, nextOrderNumber, type OrderRow } from "@/lib/db";
 import { normalizeCart, priceCart } from "@/lib/catalog";
+import { isLang } from "@/lib/i18n";
 import { confirmationEmail, adminNewOrderEmail, sendMail, ADMIN_EMAIL } from "@/lib/email";
 
 export const runtime = "nodejs";
@@ -80,7 +81,7 @@ async function createOrderFromIntent(intent: Stripe.PaymentIntent) {
     `INSERT INTO orders (number, stripe_session_id, stripe_payment_intent, email, name, phone, shipping, items, subtotal, discount, shipping_amount, total, currency, status, country, lang)
      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,'paid',$14,$15) RETURNING *`,
     [number, pi.id, pi.id, email, name, phone, JSON.stringify(addr ?? {}), JSON.stringify(items),
-      priced?.subtotal ?? pi.amount, priced?.discount ?? 0, 0, pi.amount_received || pi.amount, pi.currency || "eur", addr?.country ?? null, pi.metadata?.lang === "es" ? "es" : "fr"],
+      priced?.subtotal ?? pi.amount, priced?.discount ?? 0, 0, pi.amount_received || pi.amount, pi.currency || "eur", addr?.country ?? null, isLang(pi.metadata?.lang) ? pi.metadata.lang : "fr"],
   )) as OrderRow[];
   const order = rows[0];
   await q.query("INSERT INTO order_events (order_id, type, payload) VALUES ($1, 'created', $2)", [order.id, JSON.stringify({ payment_intent: pi.id, method: charge?.payment_method_details?.type ?? null })]);

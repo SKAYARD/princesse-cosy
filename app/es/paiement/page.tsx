@@ -1,20 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Checkout } from "@/components/Checkout";
-import { CartButton } from "@/components/CartButton";
+import { PaiementPage } from "@/components/lang/PaiementPage";
+import { t } from "@/lib/i18n";
 
-export const metadata: Metadata = { title: "Pago", robots: { index: false } };
-
-export default function PaiementPageEs() {
-  return (
-    <div className="pcz ck-page">
-      <header className="ck-head">
-        <Link href="/es" className="ck-logo" aria-label="Princesse Cosy">
-          <img src="https://cdn.shopify.com/s/files/1/1106/5478/3826/files/princesse-cosy-logo-cadre.png?v=1791839598" alt="Princesse Cosy" width={240} height={80} />
-        </Link>
-        <CartButton />
-      </header>
-      <Checkout />
-    </div>
-  );
-}
+export const metadata: Metadata = { title: t("es").paymentSec, robots: { index: false } };
+export default function Page() { return <PaiementPage lang="es" />; }

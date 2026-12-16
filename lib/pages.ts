@@ -82,4 +82,7 @@ export const PAGES: Record<string, { title: string; subtitle?: string; html: str
 
 import type { Lang } from "./i18n";
 import { PAGES_ES } from "./pages-es";
-export function getPages(lang: Lang) { return lang === "es" ? PAGES_ES : PAGES; }
+import { PAGES_IT } from "./pages-it";
+import { PAGES_DE } from "./pages-de";
+import { PAGES_EN } from "./pages-en";
+export function getPages(lang: Lang) { return ({ fr: PAGES, es: PAGES_ES, it: PAGES_IT, de: PAGES_DE, en: PAGES_EN } as const)[lang]; }

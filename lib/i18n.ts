@@ -1,8 +1,10 @@
 // Langues du site : français (racine) et espagnol (/es). Les textes de l'interface sont ici ;
 // le contenu éditorial (avis, FAQ, pages d'information) est dans content.ts / pages.ts.
 
-export type Lang = "fr" | "es";
-export const LANGS: Lang[] = ["fr", "es"];
+export type Lang = "fr" | "es" | "it" | "de" | "en";
+export const LANGS: Lang[] = ["fr", "es", "it", "de", "en"];
+export const LANG_NAMES: Record<Lang, string> = { fr: "🇫🇷 Français", es: "🇪🇸 Español", it: "🇮🇹 Italiano", de: "🇩🇪 Deutsch", en: "🇬🇧 English" };
+export function isLang(x: unknown): x is Lang { return typeof x === "string" && (LANGS as string[]).includes(x); }
 export const DEFAULT_LANG: Lang = "fr";
 
 /** Préfixe d'URL de la langue ("" pour le français, "/es" pour l'espagnol). */
@@ -16,29 +18,52 @@ export function href(path: string, lang: Lang): string {
   return `/${lang}${path}`;
 }
 /** Langue d'un chemin : "/es/suivi" → "es". */
-export function langOf(pathname: string): Lang { return /^\/es(\/|$|\?)/.test(pathname) ? "es" : "fr"; }
-export const LOCALE: Record<Lang, string> = { fr: "fr-FR", es: "es-ES" };
-export const DEFAULT_COUNTRY: Record<Lang, string> = { fr: "FR", es: "ES" };
+export function langOf(pathname: string): Lang { const m = pathname.match(/^\/(es|it|de|en)(\/|$|\?)/); return (m ? m[1] : "fr") as Lang; }
+export const LOCALE: Record<Lang, string> = { fr: "fr-FR", es: "es-ES", it: "it-IT", de: "de-DE", en: "en-GB" };
+export const DEFAULT_COUNTRY: Record<Lang, string> = { fr: "FR", es: "ES", it: "IT", de: "DE", en: "GB" };
 
 /** Noms des modèles par langue (les identifiants et le stockage restent en français). */
 export const ROBE_NAMES_I18N: Record<Lang, Record<string, string>> = {
   fr: { "blanche-neige": "Blanche-Neige", tiana: "Tiana", cendrillon: "Cendrillon", belle: "Belle", raiponce: "Raiponce" },
   es: { "blanche-neige": "Blancanieves", tiana: "Tiana", cendrillon: "Cenicienta", belle: "Bella", raiponce: "Rapunzel" },
+  it: { "blanche-neige": "Biancaneve", tiana: "Tiana", cendrillon: "Cenerentola", belle: "Belle", raiponce: "Rapunzel" },
+  de: { "blanche-neige": "Schneewittchen", tiana: "Tiana", cendrillon: "Cinderella", belle: "Belle", raiponce: "Rapunzel" },
+  en: { "blanche-neige": "Snow White", tiana: "Tiana", cendrillon: "Cinderella", belle: "Belle", raiponce: "Rapunzel" },
 };
 export function robeName(id: string, lang: Lang): string { return ROBE_NAMES_I18N[lang][id] ?? ROBE_NAMES_I18N.fr[id] ?? id; }
 
 /** Libellés des lignes de panier par SKU (affichage et e-mails ; la base garde le français). */
-export function lineName(sku: string, lang: Lang): { name: string; description?: string } | null {
-  if (lang === "fr") return null;
-  if (sku.startsWith("robe-")) return { name: `Albornoz calefactable ${robeName(sku.slice(5), lang)}`, description: "Mando de 3 niveles y adaptador de corriente incluidos" };
-  const es: Record<string, { name: string; description?: string }> = {
+const LINES: Record<Exclude<Lang, "fr">, { robe: (n: string) => string; robeDesc: string } & Record<string, unknown>> = {
+  es: { robe: (n) => `Albornoz calefactable ${n}`, robeDesc: "Mando de 3 niveles y adaptador de corriente incluidos",
     powerbank: { name: "Batería externa 10 000 mAh", description: "Hasta 6 h de calor sin cables" },
     "gift-masque": { name: "Antifaz de seda para dormir", description: "Regalo a partir de 2 albornoces" },
     "gift-chaussettes": { name: "Calcetines calefactables", description: "Regalo a partir de 3 albornoces" },
     protection: { name: "Protección del paquete", description: "¿Paquete perdido, robado o dañado? Te lo reenviamos gratis." },
-    garantie: { name: "Garantía de 30 días", description: "¿Algún problema con tu albornoz? Cambio o reembolso sin justificar durante 30 días." },
-  };
-  return es[sku] ?? null;
+    garantie: { name: "Garantía de 30 días", description: "¿Algún problema con tu albornoz? Cambio o reembolso sin justificar durante 30 días." } },
+  it: { robe: (n) => `Accappatoio riscaldato ${n}`, robeDesc: "Telecomando a 3 livelli e alimentatore inclusi",
+    powerbank: { name: "Power bank 10 000 mAh", description: "Fino a 6 ore di calore senza fili" },
+    "gift-masque": { name: "Mascherina per dormire in seta", description: "In regalo da 2 accappatoi" },
+    "gift-chaussettes": { name: "Calze riscaldate", description: "In regalo da 3 accappatoi" },
+    protection: { name: "Protezione del pacco", description: "Pacco perso, rubato o danneggiato? Te lo rispediamo gratis." },
+    garantie: { name: "Garanzia 30 giorni", description: "Un problema con il tuo accappatoio? Cambio o rimborso senza giustificazione per 30 giorni." } },
+  de: { robe: (n) => `Beheizbarer Bademantel ${n}`, robeDesc: "Fernbedienung mit 3 Stufen und Netzteil inklusive",
+    powerbank: { name: "Powerbank 10 000 mAh", description: "Bis zu 6 Stunden kabellose Wärme" },
+    "gift-masque": { name: "Schlafmaske aus Seide", description: "Gratis ab 2 Bademänteln" },
+    "gift-chaussettes": { name: "Beheizbare Socken", description: "Gratis ab 3 Bademänteln" },
+    protection: { name: "Paketschutz", description: "Paket verloren, gestohlen oder beschädigt? Wir schicken es dir kostenlos erneut." },
+    garantie: { name: "30-Tage-Garantie", description: "Ein Problem mit deinem Bademantel? Umtausch oder Rückerstattung ohne Begründung, 30 Tage lang." } },
+  en: { robe: (n) => `${n} heated robe`, robeDesc: "3-level remote and power adapter included",
+    powerbank: { name: "10,000 mAh power bank", description: "Up to 6 hours of cordless warmth" },
+    "gift-masque": { name: "Silk sleep mask", description: "Free with 2 robes" },
+    "gift-chaussettes": { name: "Heated socks", description: "Free with 3 robes" },
+    protection: { name: "Package protection", description: "Lost, stolen or damaged parcel? We resend it for free." },
+    garantie: { name: "30-day guarantee", description: "Any issue with your robe? Exchange or refund, no questions asked, for 30 days." } },
+};
+export function lineName(sku: string, lang: Lang): { name: string; description?: string } | null {
+  if (lang === "fr") return null;
+  const d = LINES[lang];
+  if (sku.startsWith("robe-")) return { name: d.robe(robeName(sku.slice(5), lang)), description: d.robeDesc };
+  return (d[sku] as { name: string; description?: string } | undefined) ?? null;
 }
 
 const FR = {
@@ -50,7 +75,6 @@ const FR = {
   answerTime: "Nous répondons sous un jour ouvré.",
   cart: "Panier",
   close: "Fermer",
-  switchLang: "Español",
   // Pied de page
   footerTagline: "Des peignoirs chauffants dignes d'une princesse.",
   help: "AIDE", legal: "LÉGAL",
@@ -161,114 +185,9 @@ const FR = {
 };
 export type Dict = typeof FR;
 
-const ES: Dict = {
-  brand: "Princesse Cosy",
-  trackOrder: "Seguir mi pedido",
-  backToShop: "‹ Volver a la tienda",
-  question: "¿Alguna pregunta? Escríbenos a",
-  answerTime: "Respondemos en un día laborable.",
-  cart: "Cesta",
-  close: "Cerrar",
-  switchLang: "Français",
-  footerTagline: "Albornoces calefactables dignos de una princesa.",
-  help: "AYUDA", legal: "LEGAL",
-  shipping: "Envío", returns: "Devoluciones y cambios", sizeGuide: "Guía de tallas", contact: "Contacto",
-  privacy: "Política de privacidad", terms: "Condiciones generales de venta", tou: "Condiciones de uso", legalNotice: "Aviso legal",
-  countdown: "La oferta Magia de Invierno termina en",
-  days: "DÍAS", hours: "H", min: "MIN", sec: "SEG",
-  badge60: "CALIENTE EN 60 SEGUNDOS",
-  prevImage: "Imagen anterior", nextImage: "Imagen siguiente", tapZoom: "Toca para ampliar",
-  reviewsWord: "opiniones",
-  h1: "Albornoz Calefactable Princesse Cosy",
-  chip1: "Caliente en 60 s", chip2: "3 niveles de calor", chip3: "Mando + adaptador incluidos",
-  chooseBundle: "Elige tu pack",
-  favorite: "EL FAVORITO", bestPrice: "MEJOR PRECIO",
-  bundle1: "1 albornoz", bundle2: "2 albornoces, uno para regalar", bundle3: "3 albornoces, el pack familiar",
-  freeShipping: "Envío gratis",
-  perRobe: "por albornoz", plusMask: "+ antifaz de dormir", plusMaskSocks: "+ antifaz y calcetines",
-  robeN: "ALBORNOZ", yourRobe: "TU ALBORNOZ",
-  addBatteryTo: "Añadir una batería al albornoz",
-  addBattery: "¿Añadir una batería?",
-  robeAlone: "Solo el albornoz", heatsPlugged: "Calienta enchufado a la corriente", included: "Incluido",
-  mostChosen: "EL MÁS ELEGIDO", withBattery: "Con batería", heatedEverywhere: "Calor en cualquier lugar", noPlug: "Sin enchufe · hasta 6 h",
-  gifts: "REGALOS INCLUIDOS", unlockedOf: (n: number) => `${n} DE 3 DESBLOQUEADO${n > 1 ? "S" : ""}`,
-  offered: "GRATIS", unlocked: "DESBLOQUEADO", from2: "CON 2", from3: "CON 3",
-  giftMask: "Antifaz de seda para dormir", giftSocks: "Calcetines calefactables",
-  addToCart: "Añadir a la cesta",
-  shipNote: "Alta demanda: este lote llega a tu casa en 2 semanas",
-  trust: "Envío gratis · Devoluciones 30 días · Pago seguro",
-  reelsTitle: "Visto en redes", reelsSub: "Míralas probarse su albornoz Princesse Cosy.",
-  prevVideos: "Vídeos anteriores", nextVideos: "Vídeos siguientes", reelLabel: (i: number) => `Albornoz Princesse Cosy puesto, vídeo ${i}`,
-  howEyebrow: "Cómo funciona", howTitle: ["Caliente en 3 pasos.", "Lavable en 2."], howSub: "Desliza: todo lo que necesitas saber en menos de un minuto.",
-  step: "Paso",
-  heatEyebrow: "El calor", heatTitle: ["Enchufado o sin cables.", "Una reina en 60 segundos."], heatAlt: "Albornoz y mando de calor",
-  heatFull: "para un calor completo", heatChip1: "3 niveles de calor", heatChip2: "Sin cables hasta 6 h", heatChip3: "Apagado automático a las 2 h",
-  lvSoft: "Suave", lvSoftT: "Noche de peli", lvMed: "Medio", lvMedT: "Mañanas frescas", lvHigh: "Fuerte", lvHighT: "Noches heladas",
-  viralEyebrow: "Nos hacemos virales",
-  viralTitle: ["Más de ", "1 000", " albornoces calefactables de princesa en producción."],
-  viralSub: ["Desde que nuestros albornoces explotaron en redes, los pedidos llegan más rápido de lo previsto. Nuestro lote más grande está terminándose y ", "sale en 2 semanas", ". Reserva el tuyo hoy para mantener tu plaza al precio de la oferta."],
-  tl1k: "HOY", tl1t: "Reservas", tl1p: "Tu albornoz queda bloqueado en este lote al precio de hoy. El seguimiento se envía por e-mail en 1 o 2 días.",
-  tl2k: "EN 2 SEMANAS", tl2t: "Terminado y enviado", tl2p: "Tu albornoz se termina, se revisa y se entrega al transportista.",
-  tl3k: "6 A 9 DÍAS DESPUÉS", tl3t: "En tu casa", tl3p: "Síguelo hasta el final desde nuestra página Seguir mi pedido.",
-  reserve: "Reservar mi albornoz →",
-  storyEy: "ÉRASE UNA NOCHE DE INVIERNO",
-  storyTitle: "Nunca dejaste de creer en los cuentos de hadas. Ahora puedes llevar uno puesto.",
-  storyP: "Modelos de cuento, envueltos en sherpa calefactable. Para la niña que llevas dentro, para tu hija o para la amiga que todavía canta todas las letras en el coche.",
-  storyChips: ["Noches de peli", "Madre e hija", "El regalo que guardará"],
-  faqTitle: "Tus preguntas, nuestras respuestas", faqSub: "Toca una pregunta para ver la respuesta.",
-  robesWord: "albornoces", change: "Cambiar",
-  reviewsTitle: "Princesas de verdad, albornoces de verdad",
-  writeReview: "Escribir una opinión", verifiedBuyer: "Compradora verificada", verified: "Verificado", moreReviews: "Ver más opiniones", outOf5: "de 5",
-  cartTitle: (n: number) => `Cesta • ${n} artículo${n > 1 ? "s" : ""}`,
-  cartFree: "¡Enhorabuena! ¡El envío es gratis!",
-  cartEmpty: "Tu cesta está vacía.",
-  cartRobe: "Albornoz Calefactable Princesse Cosy",
-  remove: "Eliminar", less: "Menos", more: "Más",
-  powerbank: "Batería externa 10 000 mAh", powerbankDesc: "Hasta 6 h de calor sin cables",
-  giftSocksFrom: "Gratis con 3 albornoces", giftMaskFrom: "Gratis con 2 albornoces",
-  youSave: "Ahorras", savings: "Ahorro", subtotal: "Subtotal",
-  redirecting: "Redirigiendo…", pay: "Pagar",
-  loading: "Cargando…",
-  ckEmptyTitle: "Tu cesta está vacía", ckEmptyP: "Elige tu albornoz para continuar.", ckBack: "Volver a la tienda",
-  free: "Gratis", items: "artículos", bundleDiscount: (n: number) => `Descuento pack de ${n}`, total: "Total", summary: "Resumen del pedido",
-  express: "Pago exprés", or: "O",
-  contactSec: "Contacto", email: "Correo electrónico", emailInvalid: "Introduce un correo electrónico válido",
-  deliverySec: "Envío", shipMethod: "Método de envío", freeWord: "Gratis",
-  paymentSec: "Pago", secureAll: "Todas las transacciones son seguras y están cifradas.",
-  checkRed: "Revisa los campos en rojo.", checkInfo: "Revisa tus datos.", checkAddr: "Revisa tu dirección de envío.",
-  payFailed: "El pago ha fallado.", payImpossible: "No se ha podido realizar el pago.", startFailed: "No se ha podido iniciar el pago. Inténtalo de nuevo.",
-  paying: "Procesando el pago…", payBtn: "Pagar",
-  consent: ["Al confirmar, aceptas nuestras ", "condiciones generales de venta", " y nuestra ", "política de devoluciones", "."],
-  secureStripe: "🔒 Pago seguro con Stripe",
-  refundPolicy: "Política de reembolso", privacyShort: "Privacidad", termsShort: "Condiciones",
-  thanksTitle: "Gracias por tu pedido", order: "Pedido", invalidLink: "Enlace no válido.",
-  notFoundPay: "No hemos encontrado este pago. Si se te ha cobrado, escríbenos: lo comprobamos enseguida.",
-  thanks: (first: string) => `¡Gracias${first ? `, ${first}` : ""}!`, confirmed: "Tu pedido está confirmado.",
-  confirmSent: ["Hemos enviado un e-mail de confirmación a ", ". Recibirás un segundo e-mail con tu número de seguimiento en cuanto enviemos tu paquete."],
-  recap: "Resumen", bundleDiscountShort: "Descuento pack", continueShopping: "Seguir comprando",
-  suiviTitle: "Seguir mi pedido", suiviSub: "Sigue tu albornoz hasta tu puerta.",
-  whereParcel: "¿Dónde está mi paquete?", enterNumber: "Introduce tu número de pedido (empieza por PC-) y el correo electrónico que usaste en la compra.",
-  stepsTitle: "Las etapas",
-  st1: ["Pedido confirmado:", " recibes un e-mail de confirmación al momento."],
-  st2: ["Envío:", " tu albornoz se termina, se revisa y se envía en 2 semanas. Entonces recibes un e-mail con tu número de seguimiento."],
-  st3: ["Entrega:", " 6 a 9 días laborables después del envío, según el país."],
-  noEmailTitle: "¿No encuentras tu e-mail?",
-  noEmailP: "Escríbenos a contact@princessecosy.com con tu número de pedido y el correo electrónico que usaste: te reenviamos tu enlace de seguimiento en un día laborable.",
-  delaysSee: ["Para los plazos, consulta la página ", "Envío", "."],
-  orderNumberPh: "Número de pedido (ej. PC-1024)", emailPh: "Correo electrónico", searching: "Buscando…", seeOrder: "Ver mi pedido",
-  placedOn: "realizado el", refunded: "Este pedido ha sido reembolsado.", cancelled: "Este pedido ha sido cancelado.",
-  tr1: ["Pedido confirmado.", " Tu albornoz está reservado en el lote en curso."],
-  tr2: "Enviado.", handedOn: "Entregado al transportista", on: "el", tracking: "Seguimiento", followParcel: "seguir el paquete", tr2wait: "En 2 semanas: recibirás un e-mail con el número de seguimiento.",
-  tr3: "Entregado.", enjoy: "¡A disfrutar del calorcito!", tr3wait: "6 a 9 días laborables después del envío.",
-  contactTitle: "Contacto", contactSub: "Una persona de verdad te responde en un día laborable.",
-  sent: "Gracias, tu mensaje se ha enviado. Te respondemos en un día laborable.",
-  name: "Nombre", emailReq: "Correo electrónico *", orderOpt: "Número de pedido (si tienes uno)", message: "Mensaje *", sending: "Enviando…", send: "Enviar el mensaje",
-  error: "Error",
-  metaTitle: "Princesse Cosy — Albornoz calefactable de princesa",
-  metaDesc: "El albornoz calefactable Princesse Cosy: caliente en 60 segundos, 3 niveles de calor, mando y adaptador incluidos. Envío gratis, devoluciones 30 días.",
-  ogDesc: "Caliente en 60 segundos. Modelos de cuento, envueltos en sherpa calefactable.",
-  payTitle: "Pago · Princesse Cosy",
-};
-
-export const DICT: Record<Lang, Dict> = { fr: FR, es: ES };
+import { ES } from "./i18n/es";
+import { IT } from "./i18n/it";
+import { DE } from "./i18n/de";
+import { EN } from "./i18n/en";
+export const DICT: Record<Lang, Dict> = { fr: FR, es: ES, it: IT, de: DE, en: EN };
 export function t(lang: Lang): Dict { return DICT[lang]; }

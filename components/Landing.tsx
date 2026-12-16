@@ -10,7 +10,12 @@ import { Reels } from "./Reels";
 import { Reviews } from "./Reviews";
 import { track } from "./Track";
 
-const GALLERY_EXTRA_ES = ["El calor al alcance de la mano", "Cómo te llega el calor", "Contenido de la caja"];
+const GALLERY_EXTRA_I18N: Record<string, string[]> = {
+  es: ["El calor al alcance de la mano", "Cómo te llega el calor", "Contenido de la caja"],
+  it: ["Il calore a portata di mano", "Come ti arriva il calore", "Contenuto della scatola"],
+  de: ["Wärme auf Knopfdruck", "So erreicht dich die Wärme", "Inhalt der Box"],
+  en: ["Warmth at your fingertips", "How the heat reaches you", "What's in the box"],
+};
 
 function tot(n: number) { return n * ROBE_PRICE - (BUNDLE_DISCOUNT[n] ?? 0); }
 function z(x: number) { return (x < 10 ? "0" : "") + x; }
@@ -20,7 +25,7 @@ export function Landing() {
   const { lang, t } = useLang();
   const { COUNTDOWN_LABEL, FAQ, REVIEW_STATS, STEPS } = getContent(lang);
   const rn = (id: string) => robeName(id, lang);
-  const GALLERY = useMemo(() => [...ROBES.map((r) => ({ src: r.image, label: robeName(r.id, lang), robe: r.id as RobeId | null })), ...GALLERY_EXTRA.map((g, i) => ({ src: g.image, label: lang === "es" ? GALLERY_EXTRA_ES[i] : g.label, robe: null as RobeId | null }))], [lang]);
+  const GALLERY = useMemo(() => [...ROBES.map((r) => ({ src: r.image, label: robeName(r.id, lang), robe: r.id as RobeId | null })), ...GALLERY_EXTRA.map((g, i) => ({ src: g.image, label: GALLERY_EXTRA_I18N[lang]?.[i] ?? g.label, robe: null as RobeId | null }))], [lang]);
   const [q, setQ] = useState(1);
   const [mods, setMods] = useState<number[]>([0]);
   const [pbs, setPbs] = useState<boolean[]>([false]);

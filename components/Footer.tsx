@@ -12,7 +12,7 @@ export function Footer({ lang = "fr" }: { lang?: Lang }) {
         <div><b>{d.legal}</b><a href={h("/confidentialite")}>{d.privacy}</a><a href={h("/cgv")}>{d.terms}</a><a href={h("/cgu")}>{d.tou}</a><a href={h("/mentions-legales")}>{d.legalNotice}</a></div>
       </div>
       <div className="pay"><PaymentIcons /></div>
-      <p className="cp">© {new Date().getFullYear()} Princesse Cosy · <a href={lang === "es" ? "/" : "/es"} hrefLang={lang === "es" ? "fr" : "es"}>{d.switchLang}</a></p>
+      <p className="cp">© {new Date().getFullYear()} Princesse Cosy</p>
     </div></footer>
   );
 }

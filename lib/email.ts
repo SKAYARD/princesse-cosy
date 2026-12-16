@@ -1,10 +1,10 @@
 import { Resend } from "resend";
 import { euros, CONTACT_EMAIL, SITE_NAME } from "./catalog";
 import type { OrderRow } from "./db";
-import { lineName, type Lang } from "./i18n";
+import { isLang, lineName, LOCALE, type Lang } from "./i18n";
 
-const L = (o: OrderRow): Lang => (o.lang === "es" ? "es" : "fr");
-const P = (l: Lang) => (l === "es" ? "/es" : "");
+const L = (o: OrderRow): Lang => (isLang(o.lang) ? o.lang : "fr");
+const P = (l: Lang) => (l === "fr" ? "" : `/${l}`);
 const E = {
   fr: { free: "Offert", subtotal: "Sous-total", bundle: (n: number) => `Remise lot de ${n} peignoirs`, shipping: "Livraison", totalPaid: "Total payé", footer: "Une question ? Répondez à cet e-mail ou écrivez à", track: "Suivre ma commande", returns: "Retours", terms: "CGV",
     confirmH1: (f: string) => `Merci${f ? " " + f : ""}, votre commande est confirmée !`, orderOf: (n: string, d: string) => `Commande <strong>${n}</strong> du ${d}.`, preparing: "Nous préparons votre commande. Vous recevrez un e-mail avec votre numéro de suivi dès son expédition.", recap: "Récapitulatif", address: "Adresse de livraison",
@@ -16,6 +16,21 @@ const E = {
     confirmSubject: (n: string) => `Pedido ${n} confirmado · Princesse Cosy`, confirmTitle: "Pedido confirmado", confirmPre: (n: string) => `Tu pedido ${n} está confirmado. Estamos preparando tu pedido.`,
     shipH1: (f: string) => `${f ? f + ", tu" : "Tu"} albornoz está en camino!`, shipP: (n: string) => `Buenas noticias: tu pedido <strong>${n}</strong> acaba de ser enviado.`, multi: "Tu pedido se envía en <strong>varios paquetes</strong> (la batería viaja por separado).<br>Números de seguimiento:", single: "Número de seguimiento:", carrier: "Transportista", followBtn: "Seguir mi paquete", activates: "El seguimiento puede tardar 24 a 48 h en activarse.",
     shipSubject: (n: string) => `Tu pedido ${n} ha sido enviado · Princesse Cosy`, shipTitle: "Pedido enviado", shipPre: (t: string) => `Tu albornoz está en camino${t ? ` · seguimiento ${t}` : ""}.`, trackLocale: "es" },
+  it: { free: "Gratis", subtotal: "Subtotale", bundle: (n: number) => `Sconto pacchetto da ${n} accappatoi`, shipping: "Spedizione", totalPaid: "Totale pagato", footer: "Una domanda? Rispondi a questa e-mail o scrivi a", track: "Traccia il mio ordine", returns: "Resi", terms: "Condizioni",
+    confirmH1: (f: string) => `Grazie${f ? ", " + f : ""}, il tuo ordine è confermato!`, orderOf: (n: string, d: string) => `Ordine <strong>${n}</strong> del ${d}.`, preparing: "Stiamo preparando il tuo ordine. Riceverai un'e-mail con il numero di tracciamento appena verrà spedito.", recap: "Riepilogo", address: "Indirizzo di consegna",
+    confirmSubject: (n: string) => `Ordine ${n} confermato · Princesse Cosy`, confirmTitle: "Ordine confermato", confirmPre: (n: string) => `Il tuo ordine ${n} è confermato. Stiamo preparando il tuo ordine.`,
+    shipH1: (f: string) => `${f ? f + ", il tuo" : "Il tuo"} accappatoio è in viaggio!`, shipP: (n: string) => `Buone notizie: il tuo ordine <strong>${n}</strong> è appena stato spedito.`, multi: "Il tuo ordine viene spedito in <strong>più pacchi</strong> (il power bank viaggia separatamente).<br>Numeri di tracciamento:", single: "Numero di tracciamento:", carrier: "Corriere", followBtn: "Traccia il mio pacco", activates: "Il tracciamento può richiedere 24-48 ore per attivarsi.",
+    shipSubject: (n: string) => `Il tuo ordine ${n} è stato spedito · Princesse Cosy`, shipTitle: "Ordine spedito", shipPre: (t: string) => `Il tuo accappatoio è in viaggio${t ? ` · tracciamento ${t}` : ""}.`, trackLocale: "it" },
+  de: { free: "Gratis", subtotal: "Zwischensumme", bundle: (n: number) => `Set-Rabatt (${n} Bademäntel)`, shipping: "Versand", totalPaid: "Gezahlter Betrag", footer: "Eine Frage? Antworte auf diese E-Mail oder schreib an", track: "Bestellung verfolgen", returns: "Rückgabe", terms: "AGB",
+    confirmH1: (f: string) => `Danke${f ? ", " + f : ""}, deine Bestellung ist bestätigt!`, orderOf: (n: string, d: string) => `Bestellung <strong>${n}</strong> vom ${d}.`, preparing: "Wir bereiten deine Bestellung vor. Du erhältst eine E-Mail mit deiner Sendungsnummer, sobald sie verschickt wird.", recap: "Übersicht", address: "Lieferadresse",
+    confirmSubject: (n: string) => `Bestellung ${n} bestätigt · Princesse Cosy`, confirmTitle: "Bestellung bestätigt", confirmPre: (n: string) => `Deine Bestellung ${n} ist bestätigt. Wir bereiten deine Bestellung vor.`,
+    shipH1: (f: string) => `${f ? f + ", dein" : "Dein"} Bademantel ist unterwegs!`, shipP: (n: string) => `Gute Nachrichten: Deine Bestellung <strong>${n}</strong> wurde gerade verschickt.`, multi: "Deine Bestellung wird in <strong>mehreren Paketen</strong> verschickt (die Powerbank reist separat).<br>Sendungsnummern:", single: "Sendungsnummer:", carrier: "Versanddienst", followBtn: "Mein Paket verfolgen", activates: "Die Sendungsverfolgung kann 24 bis 48 Stunden brauchen, bis sie aktiv ist.",
+    shipSubject: (n: string) => `Deine Bestellung ${n} wurde verschickt · Princesse Cosy`, shipTitle: "Bestellung verschickt", shipPre: (t: string) => `Dein Bademantel ist unterwegs${t ? ` · Sendungsnummer ${t}` : ""}.`, trackLocale: "de" },
+  en: { free: "Free", subtotal: "Subtotal", bundle: (n: number) => `Bundle of ${n} robes discount`, shipping: "Shipping", totalPaid: "Total paid", footer: "A question? Reply to this email or write to", track: "Track my order", returns: "Returns", terms: "Terms",
+    confirmH1: (f: string) => `Thank you${f ? ", " + f : ""}, your order is confirmed!`, orderOf: (n: string, d: string) => `Order <strong>${n}</strong> of ${d}.`, preparing: "We're preparing your order. You'll receive an email with your tracking number as soon as it ships.", recap: "Summary", address: "Delivery address",
+    confirmSubject: (n: string) => `Order ${n} confirmed · Princesse Cosy`, confirmTitle: "Order confirmed", confirmPre: (n: string) => `Your order ${n} is confirmed. We're preparing your order.`,
+    shipH1: (f: string) => `${f ? f + ", your" : "Your"} robe is on its way!`, shipP: (n: string) => `Good news: your order <strong>${n}</strong> has just shipped.`, multi: "Your order is shipped in <strong>several parcels</strong> (the power bank travels separately).<br>Tracking numbers:", single: "Tracking number:", carrier: "Carrier", followBtn: "Track my parcel", activates: "Tracking can take 24 to 48 hours to activate.",
+    shipSubject: (n: string) => `Your order ${n} has shipped · Princesse Cosy`, shipTitle: "Order shipped", shipPre: (t: string) => `Your robe is on its way${t ? ` · tracking ${t}` : ""}.`, trackLocale: "en" },
 };
 
 const FROM = process.env.EMAIL_FROM || "Princesse Cosy <contact@princessecosy.com>";
@@ -88,7 +103,7 @@ export function confirmationEmail(o: OrderRow) {
   const l = L(o), e = E[l];
   const body = `
 ${h1(e.confirmH1(esc(first)))}
-${p(e.orderOf(esc(o.number), new Date(o.created_at).toLocaleDateString(l === "es" ? "es-ES" : "fr-FR", { day: "numeric", month: "long", year: "numeric" })))}
+${p(e.orderOf(esc(o.number), new Date(o.created_at).toLocaleDateString(LOCALE[l], { day: "numeric", month: "long", year: "numeric" })))}
 ${p(e.preparing)}
 <h2 style="margin:22px 0 6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#7a5a68">${e.recap}</h2>
 ${itemsTable(o)}
@@ -120,7 +135,7 @@ ${p(addressBlock(o))}`;
 export function adminNewOrderEmail(o: OrderRow) {
   const body = `
 ${h1(`Nouvelle commande ${esc(o.number)}`)}
-${p(`<strong>${esc(o.name || "")}</strong> · ${esc(o.email)}${o.phone ? " · " + esc(o.phone) : ""}${o.lang === "es" ? " · <strong>site ES</strong>" : ""}`)}
+${p(`<strong>${esc(o.name || "")}</strong> · ${esc(o.email)}${o.phone ? " · " + esc(o.phone) : ""}$`)}
 ${itemsTable(o, "fr")}
 <h2 style="margin:22px 0 6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#7a5a68">Adresse</h2>
 ${p(addressBlock(o))}

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { stripe } from "@/lib/stripe";
 import { normalizeCart, priceCart, SHIPPING_COUNTRIES } from "@/lib/catalog";
+import { isLang } from "@/lib/i18n";
 
 export const runtime = "nodejs";
 
@@ -26,7 +27,7 @@ export async function POST(req: NextRequest) {
   let cart;
   try { cart = normalizeCart(body.cart); } catch (e) { return NextResponse.json({ error: (e as Error).message || "Panier invalide" }, { status: 400 }); }
   const priced = priceCart(cart);
-  const lang = body.lang === "es" ? "es" : "fr";
+  const lang = isLang(body.lang) ? body.lang : "fr";
 
   const email = clean(body.email).toLowerCase();
   const name = clean(body.name);
