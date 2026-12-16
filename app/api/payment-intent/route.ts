@@ -10,6 +10,7 @@ interface Body {
   name?: string;
   phone?: string;
   shipping?: { line1?: string; line2?: string; postal_code?: string; city?: string; country?: string; state?: string };
+  lang?: string;
 }
 const clean = (v: unknown, max = 200) => String(v ?? "").trim().slice(0, max);
 
@@ -25,6 +26,7 @@ export async function POST(req: NextRequest) {
   let cart;
   try { cart = normalizeCart(body.cart); } catch (e) { return NextResponse.json({ error: (e as Error).message || "Panier invalide" }, { status: 400 }); }
   const priced = priceCart(cart);
+  const lang = body.lang === "es" ? "es" : "fr";
 
   const email = clean(body.email).toLowerCase();
   const name = clean(body.name);
@@ -68,7 +70,7 @@ export async function POST(req: NextRequest) {
         bundle: String(priced.bundle),
         discount: String(priced.discount),
         subtotal: String(priced.subtotal),
-        email, name, phone,
+        email, name, phone, lang,
         shipping: JSON.stringify(shipping),
       },
     });

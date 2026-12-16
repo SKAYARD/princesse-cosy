@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Checkout } from "@/components/Checkout";
 import { CartButton } from "@/components/CartButton";
 
-export const metadata: Metadata = { title: "Paiement · Princesse Cosy", robots: { index: false } };
+export const metadata: Metadata = { title: "Paiement", robots: { index: false } };
 
 export default function PaiementPage() {
   return (

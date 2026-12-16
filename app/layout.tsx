@@ -2,8 +2,6 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
 import { CartProvider } from "@/lib/cart-store";
-import { CartDrawer } from "@/components/CartDrawer";
-import { Track } from "@/components/Track";
 
 const SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.princessecosy.com").replace(/\/$/, "");
 
@@ -12,6 +10,7 @@ export const metadata: Metadata = {
   title: { default: "Princesse Cosy — Peignoir chauffant de princesse", template: "%s · Princesse Cosy" },
   description: "Le peignoir chauffant Princesse Cosy : chaud en 60 secondes, 3 niveaux de chauffe, télécommande et prise incluses. Livraison offerte, retours 30 jours.",
   icons: { icon: "/favicon.png" },
+  alternates: { canonical: "/", languages: { fr: "/", es: "/es" } },
   openGraph: { type: "website", locale: "fr_FR", siteName: "Princesse Cosy", title: "Princesse Cosy — Peignoir chauffant de princesse", description: "Chaud en 60 secondes. Des modèles de conte, enveloppés de sherpa chauffante.", images: ["/img/peignoir-blanche-neige.webp"] },
 };
 export const viewport: Viewport = { themeColor: "#6e2346", width: "device-width", initialScale: 1 };
@@ -31,8 +30,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <CartProvider>
           <main>{children}</main>
-          <CartDrawer />
-          <Track />
         </CartProvider>
       </body>
     </html>

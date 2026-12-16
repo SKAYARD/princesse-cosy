@@ -4,7 +4,9 @@ import Link from "next/link";
 import { loadStripe, type StripeElementsOptions, type StripeExpressCheckoutElementConfirmEvent } from "@stripe/stripe-js";
 import { AddressElement, Elements, ExpressCheckoutElement, PaymentElement, useElements, useStripe } from "@stripe/react-stripe-js";
 import { useCart } from "@/lib/cart-store";
-import { euros, SHIPPING_COUNTRIES, type CartInput as Cart, type PricedCart } from "@/lib/catalog";
+import { euros, localizeCart, SHIPPING_COUNTRIES, type CartInput as Cart, type PricedCart } from "@/lib/catalog";
+import { useLang } from "@/lib/lang-context";
+import { DEFAULT_COUNTRY, type Dict, type Lang } from "@/lib/i18n";
 import { track } from "@/components/Track";
 
 const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || "");
@@ -37,7 +39,9 @@ const EMPTY_FORM: Form = { email: "" };
 /** Page de paiement intégrée : les Elements s'affichent tout de suite (mode différé),
  *  le PaymentIntent n'est créé qu'au moment où le client valide. */
 export function Checkout() {
-  const { cart, priced, setOpen } = useCart();
+  const { cart, priced: pricedFr, setOpen } = useCart();
+  const { lang, t, href } = useLang();
+  const priced = pricedFr ? localizeCart(pricedFr, lang) : null;
   const [ready, setReady] = useState(false);
   const tracked = useRef(false);
 
@@ -48,26 +52,26 @@ export function Checkout() {
     track("begin_checkout", priced?.total);
   }, [ready, cart, priced]);
 
-  if (!ready) return <div className="ck-wrap"><p className="ck-muted">Chargement…</p></div>;
+  if (!ready) return <div className="ck-wrap"><p className="ck-muted">{t.loading}</p></div>;
   if (cart.robes.length === 0 || !priced) {
     return (
       <div className="ck-wrap ck-empty">
-        <h1>Votre panier est vide</h1>
-        <p>Choisissez votre peignoir pour continuer.</p>
-        <Link href="/" className="ck-btn">Retour à la boutique</Link>
+        <h1>{t.ckEmptyTitle}</h1>
+        <p>{t.ckEmptyP}</p>
+        <Link href={href("/")} className="ck-btn">{t.ckBack}</Link>
       </div>
     );
   }
 
-  const options: StripeElementsOptions = { mode: "payment", amount: priced.total, currency: "eur", appearance: APPEARANCE, locale: "fr", loader: "always" };
+  const options: StripeElementsOptions = { mode: "payment", amount: priced.total, currency: "eur", appearance: APPEARANCE, locale: lang, loader: "always" };
   return (
     <Elements stripe={stripePromise} options={options}>
-      <CheckoutForm cart={cart} priced={priced} />
+      <CheckoutForm cart={cart} priced={priced} lang={lang} t={t} href={href} />
     </Elements>
   );
 }
 
-function Summary({ priced, open, onToggle, mobile }: { priced: PricedCart; open?: boolean; onToggle?: () => void; mobile?: boolean }) {
+function Summary({ priced, open, onToggle, mobile, t }: { priced: PricedCart; open?: boolean; onToggle?: () => void; mobile?: boolean; t: Dict }) {
   const list = (
     <div className="ck-sum">
       <ul className="ck-items">
@@ -82,16 +86,16 @@ function Summary({ priced, open, onToggle, mobile }: { priced: PricedCart; open?
               {l.description && <small>{l.description}</small>}
             </div>
             <div className="ck-item-price">
-              {l.unitAmount === 0 ? <><s>{l.compareAmount ? euros(l.compareAmount) : ""}</s><b>Offert</b></> : euros(l.unitAmount * l.quantity)}
+              {l.unitAmount === 0 ? <><s>{l.compareAmount ? euros(l.compareAmount) : ""}</s><b>{t.free}</b></> : euros(l.unitAmount * l.quantity)}
             </div>
           </li>
         ))}
       </ul>
       <div className="ck-totals">
-        <div><span>Sous-total · {priced.lines.filter((l) => l.unitAmount > 0).reduce((n, l) => n + l.quantity, 0)} articles</span><span>{euros(priced.subtotal)}</span></div>
-        {priced.discount > 0 && <div><span>Remise lot de {priced.bundle}</span><span>−{euros(priced.discount)}</span></div>}
-        <div><span>Livraison</span><span className="ck-free">Offerte</span></div>
-        <div className="ck-grand"><span>Total</span><span><small>EUR</small> {euros(priced.total)}</span></div>
+        <div><span>{t.subtotal} · {priced.lines.filter((l) => l.unitAmount > 0).reduce((n, l) => n + l.quantity, 0)} {t.items}</span><span>{euros(priced.subtotal)}</span></div>
+        {priced.discount > 0 && <div><span>{t.bundleDiscount(priced.bundle)}</span><span>−{euros(priced.discount)}</span></div>}
+        <div><span>{t.deliverySec}</span><span className="ck-free">{t.free}</span></div>
+        <div className="ck-grand"><span>{t.total}</span><span><small>EUR</small> {euros(priced.total)}</span></div>
       </div>
     </div>
   );
@@ -99,7 +103,7 @@ function Summary({ priced, open, onToggle, mobile }: { priced: PricedCart; open?
   return (
     <div className="ck-mobile-sum">
       <button type="button" className="ck-sum-bar" onClick={onToggle} aria-expanded={open}>
-        <span>Résumé de la commande <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" style={{ transform: open ? "rotate(180deg)" : undefined }}><path d="M6 9l6 6 6-6" /></svg></span>
+        <span>{t.summary} <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" style={{ transform: open ? "rotate(180deg)" : undefined }}><path d="M6 9l6 6 6-6" /></svg></span>
         <span className="ck-sum-total">
           {priced.discount > 0 && <s>{euros(priced.subtotal)}</s>}
           <b>{euros(priced.total)}</b>
@@ -122,8 +126,8 @@ function Field({ k, label, type, auto, half, value, onChange, error }: { k: keyo
 
 /** Boutons express (PayPal, Apple Pay, Google Pay) dans leur propre groupe Elements,
  *  pour que le Payment Element continue d'afficher Apple Pay / Google Pay dans sa liste. */
-function ExpressPay({ priced, createIntent, setMsg, base }: {
-  priced: PricedCart; base: string; setMsg: (m: string) => void;
+function ExpressPay({ priced, createIntent, setMsg, base, t, lang }: {
+  priced: PricedCart; base: string; setMsg: (m: string) => void; t: Dict; lang: Lang;
   createIntent: (d: Details) => Promise<string>;
 }) {
   const stripe = useStripe();
@@ -139,7 +143,7 @@ function ExpressPay({ priced, createIntent, setMsg, base }: {
       const bill = ev.billingDetails;
       const addr = ship?.address ?? bill?.address;
       const { error: subErr } = await elements.submit();
-      if (subErr) throw new Error(subErr.message || "Paiement impossible.");
+      if (subErr) throw new Error(subErr.message || t.payImpossible);
       const clientSecret = await createIntent({
         email: bill?.email || "",
         name: ship?.name || bill?.name || "",
@@ -150,12 +154,12 @@ function ExpressPay({ priced, createIntent, setMsg, base }: {
         elements,
         clientSecret,
         confirmParams: {
-          return_url: `${base}/merci`,
+          return_url: `${base}${lang === "fr" ? "" : "/" + lang}/merci`,
           receipt_email: bill?.email || undefined,
           shipping: addr ? { name: ship?.name || bill?.name || "", phone: bill?.phone || undefined, address: { line1: addr.line1 || "", line2: addr.line2 || undefined, postal_code: addr.postal_code || "", city: addr.city || "", state: addr.state || undefined, country: addr.country || "" } } : undefined,
         },
       });
-      if (error) { ev.paymentFailed({ reason: "fail" }); setMsg(error.message || "Le paiement a échoué."); }
+      if (error) { ev.paymentFailed({ reason: "fail" }); setMsg(error.message || t.payFailed); }
     } catch (e) {
       ev.paymentFailed({ reason: "fail" });
       setMsg((e as Error).message);
@@ -164,7 +168,7 @@ function ExpressPay({ priced, createIntent, setMsg, base }: {
 
   return (
     <section className={`ck-express${express === "ready" ? "" : express === "none" ? " hidden" : " loading"}`}>
-            <p className="ck-express-title">Paiement express</p>
+            <p className="ck-express-title">{t.express}</p>
             {express === "loading" && <div className="ck-express-skel"><span /><span /></div>}
             <ExpressCheckoutElement
               onConfirm={onExpressConfirm}
@@ -174,8 +178,8 @@ function ExpressPay({ priced, createIntent, setMsg, base }: {
                 phoneNumberRequired: true,
                 shippingAddressRequired: true,
                 allowedShippingCountries: [...SHIPPING_COUNTRIES],
-                shippingRates: [{ id: "free", displayName: "Livraison offerte", amount: 0 }],
-                lineItems: priced.lines.map((l) => ({ name: l.quantity > 1 ? `${l.quantity} × ${l.name}` : l.name, amount: l.unitAmount * l.quantity })).concat(priced.discount > 0 ? [{ name: `Remise lot de ${priced.bundle}`, amount: -priced.discount }] : []),
+                shippingRates: [{ id: "free", displayName: t.freeShipping, amount: 0 }],
+                lineItems: priced.lines.map((l) => ({ name: l.quantity > 1 ? `${l.quantity} × ${l.name}` : l.name, amount: l.unitAmount * l.quantity })).concat(priced.discount > 0 ? [{ name: t.bundleDiscount(priced.bundle), amount: -priced.discount }] : []),
                 business: { name: "Princesse Cosy" },
               })}
               options={{
@@ -187,12 +191,12 @@ function ExpressPay({ priced, createIntent, setMsg, base }: {
                 layout: { maxColumns: 3, maxRows: 2 },
               }}
             />
-            <div className="ck-or"><span>OU</span></div>
+            <div className="ck-or"><span>{t.or}</span></div>
           </section>
   );
 }
 
-function CheckoutForm({ cart, priced }: { cart: Cart; priced: PricedCart }) {
+function CheckoutForm({ cart, priced, lang, t, href }: { cart: Cart; priced: PricedCart; lang: Lang; t: Dict; href: (p: string) => string }) {
   const stripe = useStripe();
   const elements = useElements();
   const [form, setForm] = useState<Form>(EMPTY_FORM);
@@ -213,17 +217,17 @@ function CheckoutForm({ cart, priced }: { cart: Cart; priced: PricedCart }) {
 
   const errors = useMemo(() => {
     const e: Partial<Record<keyof Form, string>> = {};
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) e.email = "Saisissez une adresse e-mail valide";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) e.email = t.emailInvalid;
     return e;
-  }, [form]);
+  }, [form, t]);
 
   // Crée le PaymentIntent côté serveur (montant recalculé depuis le panier) et renvoie son client_secret.
   const createIntent = useCallback(async (d: Details) => {
-    const r = await fetch("/api/payment-intent", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ cart, ...d }) });
+    const r = await fetch("/api/payment-intent", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ cart, lang, ...d }) });
     const j = await r.json().catch(() => ({}));
-    if (!r.ok || !j.clientSecret) throw new Error(j.error || "Impossible de démarrer le paiement. Réessayez.");
+    if (!r.ok || !j.clientSecret) throw new Error(j.error || t.startFailed);
     return j.clientSecret as string;
-  }, [cart]);
+  }, [cart, lang, t]);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -232,16 +236,16 @@ function CheckoutForm({ cart, priced }: { cart: Cart; priced: PricedCart }) {
     if (Object.keys(errors).length) {
       const first = document.querySelector(".ck-field.err input") as HTMLElement | null;
       first?.focus();
-      setMsg("Vérifiez les champs en rouge.");
+      setMsg(t.checkRed);
       return;
     }
     setBusy(true); setMsg("");
     try {
       const { error: subErr } = await elements.submit();
-      if (subErr) throw new Error(subErr.message || "Vérifiez vos informations.");
+      if (subErr) throw new Error(subErr.message || t.checkInfo);
       const addrEl = elements.getElement("address");
       const addr = addrEl ? await addrEl.getValue() : null;
-      if (!addr || !addr.complete) throw new Error("Vérifiez votre adresse de livraison.");
+      if (!addr || !addr.complete) throw new Error(t.checkAddr);
       const v = addr.value;
       const name = (v.name || `${v.firstName ?? ""} ${v.lastName ?? ""}`).trim();
       const phone = (v.phone || "").trim();
@@ -253,7 +257,7 @@ function CheckoutForm({ cart, priced }: { cart: Cart; priced: PricedCart }) {
         elements,
         clientSecret,
         confirmParams: {
-          return_url: `${base}/merci`,
+          return_url: `${base}${lang === "fr" ? "" : "/" + lang}/merci`,
           receipt_email: form.email.trim(),
           payment_method_data: {
             billing_details: {
@@ -264,7 +268,7 @@ function CheckoutForm({ cart, priced }: { cart: Cart; priced: PricedCart }) {
           },
         },
       });
-      if (error) throw new Error(error.message || "Le paiement a échoué.");
+      if (error) throw new Error(error.message || t.payFailed);
     } catch (e2) {
       setMsg((e2 as Error).message);
       setBusy(false);
@@ -277,25 +281,25 @@ function CheckoutForm({ cart, priced }: { cart: Cart; priced: PricedCart }) {
 
   return (
     <div className="ck-wrap">
-      <Summary priced={priced} mobile open={sumOpen} onToggle={() => setSumOpen((o) => !o)} />
+      <Summary priced={priced} mobile open={sumOpen} onToggle={() => setSumOpen((o) => !o)} t={t} />
       <div className="ck-cols">
         <form className="ck-main" onSubmit={onSubmit} noValidate>
-          <Elements stripe={stripePromise} options={{ mode: "payment", amount: priced.total, currency: "eur", appearance: APPEARANCE, locale: "fr" }}>
-            <ExpressPay priced={priced} createIntent={createIntent} setMsg={setMsg} base={base} />
+          <Elements stripe={stripePromise} options={{ mode: "payment", amount: priced.total, currency: "eur", appearance: APPEARANCE, locale: lang }}>
+            <ExpressPay priced={priced} createIntent={createIntent} setMsg={setMsg} base={base} t={t} lang={lang} />
           </Elements>
 
           <section className="ck-sec">
-            <h2>Contact</h2>
-            {F({ k: "email", label: "Adresse e-mail", type: "email", auto: "email" })}
+            <h2>{t.contactSec}</h2>
+            {F({ k: "email", label: t.email, type: "email", auto: "email" })}
           </section>
 
           <section className="ck-sec">
-            <h2>Livraison</h2>
+            <h2>{t.deliverySec}</h2>
             <AddressElement
               options={{
                 mode: "shipping",
                 allowedCountries: [...SHIPPING_COUNTRIES],
-                defaultValues: { address: { country: "FR" } },
+                defaultValues: { address: { country: DEFAULT_COUNTRY[lang] } },
                 display: { name: "split" },
                 fields: { phone: "always" },
                 validation: { phone: { required: "always" } },
@@ -305,15 +309,15 @@ function CheckoutForm({ cart, priced }: { cart: Cart; priced: PricedCart }) {
           </section>
 
           <section className="ck-sec">
-            <h2>Mode de livraison</h2>
+            <h2>{t.shipMethod}</h2>
             <div className="ck-ship">
-              <span className="ck-radio" aria-hidden /> <span>Livraison offerte</span><b>Gratuit</b>
+              <span className="ck-radio" aria-hidden /> <span>{t.freeShipping}</span><b>{t.freeWord}</b>
             </div>
           </section>
 
           <section className="ck-sec">
-            <h2>Paiement</h2>
-            <p className="ck-muted">Toutes les transactions sont sécurisées et chiffrées.</p>
+            <h2>{t.paymentSec}</h2>
+            <p className="ck-muted">{t.secureAll}</p>
             <PaymentElement
               options={{
                 layout: { type: "accordion", defaultCollapsed: false, radios: "always", spacedAccordionItems: false },
@@ -331,25 +335,25 @@ function CheckoutForm({ cart, priced }: { cart: Cart; priced: PricedCart }) {
                 {priced.lines[1]?.image && <img className="ck-stack-back" src={priced.lines[1].image} alt="" />}
                 <span className="ck-thumb">{priced.lines[0]?.image && <img src={priced.lines[0].image} alt="" />}</span>
               </span>
-              <span className="ck-totbar-txt"><b>Total</b><small>{priced.lines.reduce((n, l) => n + l.quantity, 0)} articles</small></span>
+              <span className="ck-totbar-txt"><b>{t.total}</b><small>{priced.lines.reduce((n, l) => n + l.quantity, 0)} {t.items}</small></span>
               <span className="ck-totbar-price">
                 {priced.discount > 0 && <s>{euros(priced.subtotal)}</s>}
                 <span><small>EUR</small> <b>{euros(priced.total)}</b></span>
               </span>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" style={{ transform: bottomOpen ? "rotate(180deg)" : undefined }}><path d="M6 9l6 6 6-6" /></svg>
             </button>
-            {bottomOpen && <div className="ck-sum-drop"><Summary priced={priced} /></div>}
+            {bottomOpen && <div className="ck-sum-drop"><Summary priced={priced} t={t} /></div>}
           </div>
 
           {msg && <p className="ck-error" role="alert">{msg}</p>}
           <button type="submit" className="ck-btn ck-pay" disabled={busy || !stripe}>
-            {busy ? "Paiement en cours…" : `Payer ${euros(priced.total)}`}
+            {busy ? t.paying : `${t.payBtn} ${euros(priced.total)}`}
           </button>
-          <p className="ck-consent">En validant, vous acceptez nos <Link href="/cgv" target="_blank">conditions générales de vente</Link> et notre <Link href="/retours" target="_blank">politique de retour</Link>.</p>
-          <p className="ck-secure">🔒 Paiement sécurisé par Stripe</p>
-          <p className="ck-links"><Link href="/retours">Politique de remboursement</Link><Link href="/livraison">Livraison</Link><Link href="/confidentialite">Confidentialité</Link><Link href="/cgv">CGV</Link></p>
+          <p className="ck-consent">{t.consent[0]}<Link href={href("/cgv")} target="_blank">{t.consent[1]}</Link>{t.consent[2]}<Link href={href("/retours")} target="_blank">{t.consent[3]}</Link>{t.consent[4]}</p>
+          <p className="ck-secure">{t.secureStripe}</p>
+          <p className="ck-links"><Link href={href("/retours")}>{t.refundPolicy}</Link><Link href={href("/livraison")}>{t.shipping}</Link><Link href={href("/confidentialite")}>{t.privacyShort}</Link><Link href={href("/cgv")}>{t.termsShort}</Link></p>
         </form>
-        <div className="ck-desktop-sum"><Summary priced={priced} /></div>
+        <div className="ck-desktop-sum"><Summary priced={priced} t={t} /></div>
       </div>
     </div>
   );

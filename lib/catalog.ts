@@ -127,3 +127,10 @@ export function priceCart(input: CartInput): PricedCart {
 export function euros(cents: number): string {
   return (cents / 100).toFixed(2).replace(".", ",") + " €";
 }
+
+import { lineName, type Lang } from "./i18n";
+/** Même panier, libellés traduits (affichage uniquement ; la base garde le français). */
+export function localizeCart(p: PricedCart, lang: Lang): PricedCart {
+  if (lang === "fr") return p;
+  return { ...p, lines: p.lines.map((l) => { const n = lineName(l.sku, lang); return n ? { ...l, name: n.name, description: n.description ?? l.description } : l; }) };
+}

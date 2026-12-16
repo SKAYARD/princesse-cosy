@@ -2,21 +2,23 @@ import type { ReactNode } from "react";
 import { Header } from "./Header";
 import { Footer } from "./Footer";
 import { CONTACT_EMAIL } from "@/lib/catalog";
+import { href, t, type Lang } from "@/lib/i18n";
 
-export function PageShell({ title, subtitle, children, question = true }: { title: string; subtitle?: string; children: ReactNode; question?: boolean }) {
+export function PageShell({ title, subtitle, children, question = true, lang = "fr" }: { title: string; subtitle?: string; children: ReactNode; question?: boolean; lang?: Lang }) {
+  const d = t(lang);
   return (
     <>
       <div className="pcp">
-        <Header />
+        <Header lang={lang} />
         <div className="pg">
-          <a className="bk" href="/">‹ Retour à la boutique</a>
+          <a className="bk" href={href("/", lang)}>{d.backToShop}</a>
           <h1>{title}</h1>
           {subtitle && <p className="sbt">{subtitle}</p>}
           {children}
-          {question && <div className="qn">Une question ? Écrivez à <a href={`mailto:${CONTACT_EMAIL}`}><strong>{CONTACT_EMAIL}</strong></a>. Nous répondons sous un jour ouvré.</div>}
+          {question && <div className="qn">{d.question} <a href={`mailto:${CONTACT_EMAIL}`}><strong>{CONTACT_EMAIL}</strong></a>. {d.answerTime}</div>}
         </div>
       </div>
-      <Footer />
+      <Footer lang={lang} />
     </>
   );
 }

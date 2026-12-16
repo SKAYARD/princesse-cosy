@@ -79,3 +79,7 @@ export const PAGES: Record<string, { title: string; subtitle?: string; html: str
 <h2>Contact</h2><p>Pour toute question, écrivez-nous à ${M} ou depuis la <a href="/contact">page Contact</a>.</p>`,
   },
 };
+
+import type { Lang } from "./i18n";
+import { PAGES_ES } from "./pages-es";
+export function getPages(lang: Lang) { return lang === "es" ? PAGES_ES : PAGES; }

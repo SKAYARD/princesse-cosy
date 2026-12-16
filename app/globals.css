@@ -831,3 +831,8 @@ body:has(.ck-page){background:#fff}
   .ck-side{padding:0}
   .ck-express{margin-top:16px}
 }
+
+/* Bascule de langue (en-tête) */
+.pcz .nav a.lg,.pcp .nav a.lg,.pch .nav a.lg{font-size:11.5px;font-weight:800;letter-spacing:.08em;color:#6e2346;text-decoration:none;border:1.5px solid #e9c7d6;border-radius:6px;padding:4px 7px;line-height:1}
+.pcz .nav a.lg:hover,.pcp .nav a.lg:hover,.pch .nav a.lg:hover{background:#fbeff4}
+.pcf .cp a{color:inherit;text-decoration:underline}

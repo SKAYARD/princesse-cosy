@@ -56,7 +56,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
           <div className="box" style={{ marginTop: 14 }}>
             <h2 style={{ marginTop: 0 }}>Cliente</h2>
             <p><strong>{o.name}</strong></p>
-            <p><a href={`mailto:${o.email}`}>{o.email}</a>{o.phone ? ` · ${o.phone}` : ""}</p>
+            <p><a href={`mailto:${o.email}`}>{o.email}</a>{o.phone ? ` · ${o.phone}` : ""}{o.lang === "es" ? " · Site espagnol (e-mails en espagnol)" : ""}</p>
             <p style={{ marginTop: 10 }}>{[a.line1, a.line2].filter(Boolean).join(", ")}<br />{[a.postal_code, a.city].filter(Boolean).join(" ")}{a.state ? `, ${a.state}` : ""}<br />{a.country}</p>
             <ResendForm id={o.id} hasTracking={!!o.tracking_number} />
           </div>

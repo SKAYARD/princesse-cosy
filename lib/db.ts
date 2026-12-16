@@ -32,6 +32,7 @@ export interface OrderRow {
   created_at: string;
   notes: string | null;
   country: string | null;
+  lang?: string | null;
 }
 
 export const SCHEMA_SQL = `
@@ -106,6 +107,7 @@ CREATE TABLE IF NOT EXISTS hits (
 );
 ALTER TABLE hits ADD COLUMN IF NOT EXISTS ua TEXT;
 ALTER TABLE hits ADD COLUMN IF NOT EXISTS lang TEXT;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS lang TEXT;
 CREATE INDEX IF NOT EXISTS hits_created_idx ON hits (created_at DESC);
 CREATE INDEX IF NOT EXISTS hits_type_idx ON hits (type, created_at DESC);
 

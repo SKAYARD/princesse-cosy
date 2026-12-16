@@ -2,7 +2,9 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useCart, MAX_ROBES } from "@/lib/cart-store";
-import { ADDONS, POWERBANK_PRICE, ROBE_PRICE, ROBES, euros, type RobeId } from "@/lib/catalog";
+import { ADDONS, POWERBANK_PRICE, ROBE_PRICE, ROBES, euros, localizeCart, type RobeId } from "@/lib/catalog";
+import { useLang } from "@/lib/lang-context";
+import { lineName, robeName } from "@/lib/i18n";
 import { PaymentIcons } from "./PaymentIcons";
 import { track } from "./Track";
 
@@ -13,7 +15,9 @@ const SHIELD = <svg width="26" height="26" viewBox="0 0 24 24" fill="none" strok
 const BADGE = <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="9" r="6" /><path d="M8.5 14.5L7 22l5-2.5L17 22l-1.5-7.5" /><path d="M9.8 9l1.5 1.5L14.3 7.5" /></svg>;
 
 export function CartDrawer() {
-  const { cart, count, open, setOpen, update, priced } = useCart();
+  const { cart, count, open, setOpen, update, priced: pricedFr } = useCart();
+  const { lang, t, href } = useLang();
+  const priced = pricedFr ? localizeCart(pricedFr, lang) : null;
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
@@ -34,7 +38,7 @@ export function CartDrawer() {
 
   function checkout() {
     setBusy(true); setErr("");
-    location.href = "/paiement";
+    location.href = href("/paiement");
   }
   // Retour arrière depuis la page de paiement : Safari restaure la page telle quelle → on réarme le bouton.
   useEffect(() => {
@@ -45,11 +49,11 @@ export function CartDrawer() {
   // Précharge la page de paiement et Stripe dès que le panier s'ouvre.
   useEffect(() => {
     if (!open) return;
-    router.prefetch("/paiement");
+    router.prefetch(href("/paiement"));
     if (!document.querySelector('link[href="https://js.stripe.com/v3"]')) {
       const l = document.createElement("link"); l.rel = "preload"; l.as = "script"; l.href = "https://js.stripe.com/v3"; document.head.appendChild(l);
     }
-  }, [open, router]);
+  }, [open, router]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const gifts = priced?.lines.filter((l) => l.kind === "gift") ?? [];
   const savings = (priced?.discount ?? 0) + gifts.reduce((s, g) => s + (g.compareAmount ?? 0), 0);
@@ -57,24 +61,24 @@ export function CartDrawer() {
   return (
     <div className={`pcm-dr${open ? " on" : ""}${busy ? " busy" : ""}`} aria-hidden={!open}>
       <div className="pcm-ov" onClick={() => setOpen(false)} />
-      <aside role="dialog" aria-label="Panier">
-        <div className="pcm-dh"><b>Panier • {count} article{count > 1 ? "s" : ""}</b><button type="button" className="pcm-x" aria-label="Fermer" onClick={() => setOpen(false)}>×</button></div>
+      <aside role="dialog" aria-label={t.cart}>
+        <div className="pcm-dh"><b>{t.cartTitle(count)}</b><button type="button" className="pcm-x" aria-label={t.close} onClick={() => setOpen(false)}>×</button></div>
         {count > 0 && (
-          <div className="pcm-sh"><b>Félicitations ! La livraison est offerte !</b><div className="pcm-bar"><span>{TRUCK}</span></div></div>
+          <div className="pcm-sh"><b>{t.cartFree}</b><div className="pcm-bar"><span>{TRUCK}</span></div></div>
         )}
         <div className="pcm-ls">
           {count === 0 ? (
-            <p className="pcm-em">Votre panier est vide.</p>
+            <p className="pcm-em">{t.cartEmpty}</p>
           ) : (
             <>
               {groups.map(({ robe, qty }) => (
                 <div className="pcm-it" key={robe.id}>
                   <img src={robe.thumb} alt="" />
                   <div className="pcm-in">
-                    <div className="pcm-tt"><b>Peignoir Chauffant Princesse Cosy</b><button type="button" className="pcm-del" aria-label="Supprimer" onClick={() => removeRobe(robe.id)}>{TRASH}</button></div>
-                    <small>{robe.name}</small>
+                    <div className="pcm-tt"><b>{t.cartRobe}</b><button type="button" className="pcm-del" aria-label={t.remove} onClick={() => removeRobe(robe.id)}>{TRASH}</button></div>
+                    <small>{robeName(robe.id, lang)}</small>
                     <div className="pcm-rw">
-                      <span className="pcm-q"><button type="button" aria-label="Moins" onClick={() => changeRobe(robe.id, -1)}>−</button><i>{qty}</i><button type="button" aria-label="Plus" disabled={total >= MAX_ROBES} onClick={() => changeRobe(robe.id, 1)}>+</button></span>
+                      <span className="pcm-q"><button type="button" aria-label={t.less} onClick={() => changeRobe(robe.id, -1)}>−</button><i>{qty}</i><button type="button" aria-label={t.more} disabled={total >= MAX_ROBES} onClick={() => changeRobe(robe.id, 1)}>+</button></span>
                       <span className="pcm-lp"><em>{euros(qty * ROBE_PRICE)}</em></span>
                     </div>
                   </div>
@@ -84,10 +88,10 @@ export function CartDrawer() {
                 <div className="pcm-it">
                   <img src="/img/batterie-sm.webp" alt="" />
                   <div className="pcm-in">
-                    <div className="pcm-tt"><b>Batterie externe 10 000 mAh</b><button type="button" className="pcm-del" aria-label="Supprimer" onClick={() => update(() => ({ powerbanks: 0 }))}>{TRASH}</button></div>
-                    <small>Jusqu&apos;à 6 h de chaleur sans fil</small>
+                    <div className="pcm-tt"><b>{t.powerbank}</b><button type="button" className="pcm-del" aria-label={t.remove} onClick={() => update(() => ({ powerbanks: 0 }))}>{TRASH}</button></div>
+                    <small>{t.powerbankDesc}</small>
                     <div className="pcm-rw">
-                      <span className="pcm-q"><button type="button" aria-label="Moins" onClick={() => changePb(-1)}>−</button><i>{cart.powerbanks}</i><button type="button" aria-label="Plus" disabled={cart.powerbanks >= total} onClick={() => changePb(1)}>+</button></span>
+                      <span className="pcm-q"><button type="button" aria-label={t.less} onClick={() => changePb(-1)}>−</button><i>{cart.powerbanks}</i><button type="button" aria-label={t.more} disabled={cart.powerbanks >= total} onClick={() => changePb(1)}>+</button></span>
                       <span className="pcm-lp"><em>{euros(cart.powerbanks * POWERBANK_PRICE)}</em></span>
                     </div>
                   </div>
@@ -99,8 +103,8 @@ export function CartDrawer() {
                   <div className="pcm-in">
                     <div className="pcm-tt"><b>{g.name}</b></div>
                     <span className="pcm-pr"><s>{euros(g.compareAmount ?? 0)}</s> <em>{euros(0)}</em></span>
-                    <span className="pcm-tg">{TAG} {g.sku === "gift-chaussettes" ? "Offertes dès 3 peignoirs" : "Offert dès 2 peignoirs"}</span>
-                    <div className="pcm-rw"><span className="pcm-lp"><s>{euros(g.compareAmount ?? 0)}</s> <em>{euros(0)}</em><u>(Vous économisez {euros(g.compareAmount ?? 0)})</u></span></div>
+                    <span className="pcm-tg">{TAG} {g.sku === "gift-chaussettes" ? t.giftSocksFrom : t.giftMaskFrom}</span>
+                    <div className="pcm-rw"><span className="pcm-lp"><s>{euros(g.compareAmount ?? 0)}</s> <em>{euros(0)}</em><u>({t.youSave} {euros(g.compareAmount ?? 0)})</u></span></div>
                   </div>
                 </div>
               ))}
@@ -110,7 +114,7 @@ export function CartDrawer() {
                   return (
                     <button type="button" key={a.id} className={`pcm-pp${on ? " on" : ""}`} aria-pressed={on} onClick={() => update(() => (a.id === "protection" ? { protection: !on } : { guarantee: !on }))}>
                       {a.id === "protection" ? SHIELD : BADGE}
-                      <span className="tx"><b>{a.name}<em>{euros(a.price)}</em></b><small>{a.text}</small></span>
+                      <span className="tx"><b>{lineName(a.id, lang)?.name ?? a.name}<em>{euros(a.price)}</em></b><small>{lineName(a.id, lang)?.description ?? a.text}</small></span>
                       <i>✓</i>
                     </button>
                   );
@@ -121,10 +125,10 @@ export function CartDrawer() {
         </div>
         {count > 0 && priced && (
           <div className="pcm-ft">
-            {savings > 0 && <div className="pcm-r pcm-sv"><span>Économies</span><span>−{euros(savings)}</span></div>}
-            <div className="pcm-r pcm-st"><span>Sous-total</span><span>{euros(priced.total)}</span></div>
+            {savings > 0 && <div className="pcm-r pcm-sv"><span>{t.savings}</span><span>−{euros(savings)}</span></div>}
+            <div className="pcm-r pcm-st"><span>{t.subtotal}</span><span>{euros(priced.total)}</span></div>
             {err && <p className="pcm-er">{err}</p>}
-            <button type="button" className="pcm-co" onClick={checkout} disabled={busy}>{busy ? "Redirection…" : "Paiement"}</button>
+            <button type="button" className="pcm-co" onClick={checkout} disabled={busy}>{busy ? t.redirecting : t.pay}</button>
             <div className="pcm-pi"><PaymentIcons /></div>
           </div>
         )}

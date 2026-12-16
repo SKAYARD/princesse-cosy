@@ -1,6 +1,22 @@
 import { Resend } from "resend";
 import { euros, CONTACT_EMAIL, SITE_NAME } from "./catalog";
 import type { OrderRow } from "./db";
+import { lineName, type Lang } from "./i18n";
+
+const L = (o: OrderRow): Lang => (o.lang === "es" ? "es" : "fr");
+const P = (l: Lang) => (l === "es" ? "/es" : "");
+const E = {
+  fr: { free: "Offert", subtotal: "Sous-total", bundle: (n: number) => `Remise lot de ${n} peignoirs`, shipping: "Livraison", totalPaid: "Total payé", footer: "Une question ? Répondez à cet e-mail ou écrivez à", track: "Suivre ma commande", returns: "Retours", terms: "CGV",
+    confirmH1: (f: string) => `Merci${f ? " " + f : ""}, votre commande est confirmée !`, orderOf: (n: string, d: string) => `Commande <strong>${n}</strong> du ${d}.`, preparing: "Nous préparons votre commande. Vous recevrez un e-mail avec votre numéro de suivi dès son expédition.", recap: "Récapitulatif", address: "Adresse de livraison",
+    confirmSubject: (n: string) => `Commande ${n} confirmée · Princesse Cosy`, confirmTitle: "Commande confirmée", confirmPre: (n: string) => `Votre commande ${n} est confirmée. Nous préparons votre commande.`,
+    shipH1: (f: string) => `${f ? f + ", votre" : "Votre"} peignoir est en route !`, shipP: (n: string) => `Bonne nouvelle : votre commande <strong>${n}</strong> vient d'être expédiée.`, multi: "Votre commande est envoyée en <strong>plusieurs colis</strong> (la batterie voyage séparément).<br>Numéros de suivi :", single: "Numéro de suivi :", carrier: "Transporteur", followBtn: "Suivre mon colis", activates: "Le suivi peut mettre 24 à 48 h à s'activer.",
+    shipSubject: (n: string) => `Votre commande ${n} est expédiée · Princesse Cosy`, shipTitle: "Commande expédiée", shipPre: (t: string) => `Votre peignoir est en route${t ? ` · suivi ${t}` : ""}.`, trackLocale: "fr" },
+  es: { free: "Gratis", subtotal: "Subtotal", bundle: (n: number) => `Descuento pack de ${n} albornoces`, shipping: "Envío", totalPaid: "Total pagado", footer: "¿Alguna pregunta? Responde a este e-mail o escribe a", track: "Seguir mi pedido", returns: "Devoluciones", terms: "Condiciones",
+    confirmH1: (f: string) => `¡Gracias${f ? ", " + f : ""}, tu pedido está confirmado!`, orderOf: (n: string, d: string) => `Pedido <strong>${n}</strong> del ${d}.`, preparing: "Estamos preparando tu pedido. Recibirás un e-mail con tu número de seguimiento en cuanto lo enviemos.", recap: "Resumen", address: "Dirección de envío",
+    confirmSubject: (n: string) => `Pedido ${n} confirmado · Princesse Cosy`, confirmTitle: "Pedido confirmado", confirmPre: (n: string) => `Tu pedido ${n} está confirmado. Estamos preparando tu pedido.`,
+    shipH1: (f: string) => `${f ? f + ", tu" : "Tu"} albornoz está en camino!`, shipP: (n: string) => `Buenas noticias: tu pedido <strong>${n}</strong> acaba de ser enviado.`, multi: "Tu pedido se envía en <strong>varios paquetes</strong> (la batería viaja por separado).<br>Números de seguimiento:", single: "Número de seguimiento:", carrier: "Transportista", followBtn: "Seguir mi paquete", activates: "El seguimiento puede tardar 24 a 48 h en activarse.",
+    shipSubject: (n: string) => `Tu pedido ${n} ha sido enviado · Princesse Cosy`, shipTitle: "Pedido enviado", shipPre: (t: string) => `Tu albornoz está en camino${t ? ` · seguimiento ${t}` : ""}.`, trackLocale: "es" },
+};
 
 const FROM = process.env.EMAIL_FROM || "Princesse Cosy <contact@princessecosy.com>";
 const ADMIN = process.env.EMAIL_ADMIN || CONTACT_EMAIL;
@@ -22,34 +38,37 @@ function addressBlock(o: OrderRow): string {
   return lines.map(esc).join("<br>");
 }
 
-function itemsTable(o: OrderRow): string {
+function itemsTable(o: OrderRow, l: Lang = L(o)): string {
+  const e = E[l];
   const rows = o.items
+    .map((it) => ({ ...it, ...(lineName(it.sku, l) ?? {}) }))
     .map(
       (it) => `<tr>
   <td style="padding:10px 0;border-bottom:1px solid #f0d6e0;font-size:14px;color:#3d1430">${esc(it.name)}${it.quantity > 1 ? ` <span style="color:#7a5a68">× ${it.quantity}</span>` : ""}${it.description ? `<br><span style="font-size:12px;color:#7a5a68">${esc(it.description)}</span>` : ""}</td>
-  <td align="right" style="padding:10px 0;border-bottom:1px solid #f0d6e0;font-size:14px;color:#3d1430;white-space:nowrap">${it.unitAmount === 0 ? "Offert" : esc(euros(it.unitAmount * it.quantity))}</td>
+  <td align="right" style="padding:10px 0;border-bottom:1px solid #f0d6e0;font-size:14px;color:#3d1430;white-space:nowrap">${it.unitAmount === 0 ? e.free : esc(euros(it.unitAmount * it.quantity))}</td>
 </tr>`,
     )
     .join("");
   const tot = `
-<tr><td style="padding:10px 0 2px;font-size:13px;color:#7a5a68">Sous-total</td><td align="right" style="padding:10px 0 2px;font-size:13px;color:#7a5a68">${esc(euros(o.subtotal))}</td></tr>
-${o.discount > 0 ? `<tr><td style="padding:2px 0;font-size:13px;color:#a1245b">Remise lot de ${o.items.filter((i) => i.kind === "robe").reduce((s, i) => s + i.quantity, 0)} peignoirs</td><td align="right" style="padding:2px 0;font-size:13px;color:#a1245b">−${esc(euros(o.discount))}</td></tr>` : ""}
-<tr><td style="padding:2px 0;font-size:13px;color:#7a5a68">Livraison</td><td align="right" style="padding:2px 0;font-size:13px;color:#7a5a68">${o.shipping_amount > 0 ? esc(euros(o.shipping_amount)) : "Offerte"}</td></tr>
-<tr><td style="padding:8px 0;font-size:16px;font-weight:800;color:#3d1430">Total payé</td><td align="right" style="padding:8px 0;font-size:16px;font-weight:800;color:#3d1430">${esc(euros(o.total))}</td></tr>`;
+<tr><td style="padding:10px 0 2px;font-size:13px;color:#7a5a68">${e.subtotal}</td><td align="right" style="padding:10px 0 2px;font-size:13px;color:#7a5a68">${esc(euros(o.subtotal))}</td></tr>
+${o.discount > 0 ? `<tr><td style="padding:2px 0;font-size:13px;color:#a1245b">${e.bundle(o.items.filter((i) => i.kind === "robe").reduce((s, i) => s + i.quantity, 0))}</td><td align="right" style="padding:2px 0;font-size:13px;color:#a1245b">−${esc(euros(o.discount))}</td></tr>` : ""}
+<tr><td style="padding:2px 0;font-size:13px;color:#7a5a68">${e.shipping}</td><td align="right" style="padding:2px 0;font-size:13px;color:#7a5a68">${o.shipping_amount > 0 ? esc(euros(o.shipping_amount)) : e.free}</td></tr>
+<tr><td style="padding:8px 0;font-size:16px;font-weight:800;color:#3d1430">${e.totalPaid}</td><td align="right" style="padding:8px 0;font-size:16px;font-weight:800;color:#3d1430">${esc(euros(o.total))}</td></tr>`;
   return `<table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse">${rows}${tot}</table>`;
 }
 
-function layout(title: string, body: string, preheader = ""): string {
-  return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(title)}</title></head>
+function layout(title: string, body: string, preheader = "", l: Lang = "fr"): string {
+  const e = E[l], p = P(l);
+  return `<!doctype html><html lang="${l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(title)}</title></head>
 <body style="margin:0;padding:0;background:#fffbf7;font-family:Figtree,Helvetica,Arial,sans-serif;color:#3d1430">
 <span style="display:none;font-size:1px;color:#fffbf7;max-height:0;overflow:hidden">${esc(preheader)}</span>
 <table width="100%" cellpadding="0" cellspacing="0" style="background:#fffbf7"><tr><td align="center" style="padding:24px 12px">
 <table width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border:1px solid #f0d6e0;border-radius:16px;overflow:hidden">
-<tr><td style="background:#6e2346;padding:22px 24px;text-align:center"><a href="${SITE}" style="color:#ffffff;text-decoration:none;font-family:Georgia,'DM Serif Display',serif;font-size:26px">Princesse <span style="color:#f2a7c3">Cosy</span></a></td></tr>
+<tr><td style="background:#6e2346;padding:22px 24px;text-align:center"><a href="${SITE}${p}" style="color:#ffffff;text-decoration:none;font-family:Georgia,'DM Serif Display',serif;font-size:26px">Princesse <span style="color:#f2a7c3">Cosy</span></a></td></tr>
 <tr><td style="padding:26px 24px 8px">${body}</td></tr>
 <tr><td style="padding:14px 24px 26px;font-size:12px;color:#7a5a68;line-height:1.6;border-top:1px solid #f0d6e0">
-Une question ? Répondez à cet e-mail ou écrivez à <a href="mailto:${CONTACT_EMAIL}" style="color:#a1245b">${CONTACT_EMAIL}</a>.<br>
-${SITE_NAME} · <a href="${SITE}/suivi" style="color:#a1245b">Suivre ma commande</a> · <a href="${SITE}/retours" style="color:#a1245b">Retours</a> · <a href="${SITE}/cgv" style="color:#a1245b">CGV</a>
+${e.footer} <a href="mailto:${CONTACT_EMAIL}" style="color:#a1245b">${CONTACT_EMAIL}</a>.<br>
+${SITE_NAME} · <a href="${SITE}${p}/suivi" style="color:#a1245b">${e.track}</a> · <a href="${SITE}${p}/retours" style="color:#a1245b">${e.returns}</a> · <a href="${SITE}${p}/cgv" style="color:#a1245b">${e.terms}</a>
 </td></tr>
 </table></td></tr></table></body></html>`;
 }
@@ -66,41 +85,43 @@ function btn(href: string, label: string) {
 
 export function confirmationEmail(o: OrderRow) {
   const first = (o.name || "").split(" ")[0];
+  const l = L(o), e = E[l];
   const body = `
-${h1(`Merci${first ? " " + esc(first) : ""}, votre commande est confirmée !`)}
-${p(`Commande <strong>${esc(o.number)}</strong> du ${new Date(o.created_at).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}.`)}
-${p(`Nous préparons votre commande. Vous recevrez un e-mail avec votre numéro de suivi dès son expédition.`)}
-<h2 style="margin:22px 0 6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#7a5a68">Récapitulatif</h2>
+${h1(e.confirmH1(esc(first)))}
+${p(e.orderOf(esc(o.number), new Date(o.created_at).toLocaleDateString(l === "es" ? "es-ES" : "fr-FR", { day: "numeric", month: "long", year: "numeric" })))}
+${p(e.preparing)}
+<h2 style="margin:22px 0 6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#7a5a68">${e.recap}</h2>
 ${itemsTable(o)}
-<h2 style="margin:22px 0 6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#7a5a68">Adresse de livraison</h2>
+<h2 style="margin:22px 0 6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#7a5a68">${e.address}</h2>
 ${p(addressBlock(o))}
-${btn(`${SITE}/suivi?commande=${encodeURIComponent(o.number)}&email=${encodeURIComponent(o.email)}`, "Suivre ma commande")}`;
-  return { subject: `Commande ${o.number} confirmée · Princesse Cosy`, html: layout("Commande confirmée", body, `Votre commande ${o.number} est confirmée. Nous préparons votre commande.`) };
+${btn(`${SITE}${P(l)}/suivi?commande=${encodeURIComponent(o.number)}&email=${encodeURIComponent(o.email)}`, e.track)}`;
+  return { subject: e.confirmSubject(o.number), html: layout(e.confirmTitle, body, e.confirmPre(o.number), l) };
 }
 
 export function shippedEmail(o: OrderRow) {
   const first = (o.name || "").split(" ")[0];
-  const url = o.tracking_url || (o.tracking_number ? `https://t.17track.net/fr#nums=${encodeURIComponent(o.tracking_number)}` : `${SITE}/suivi`);
+  const l = L(o), e = E[l];
+  const url = (o.tracking_url || (o.tracking_number ? `https://t.17track.net/fr#nums=${encodeURIComponent(o.tracking_number)}` : `${SITE}${P(l)}/suivi`)).replace("t.17track.net/fr", `t.17track.net/${e.trackLocale}`);
   const body = `
-${h1(`${first ? esc(first) + ", votre" : "Votre"} peignoir est en route !`)}
-${p(`Bonne nouvelle : votre commande <strong>${esc(o.number)}</strong> vient d'être expédiée.`)}
+${h1(l === "es" ? "¡" + e.shipH1(esc(first)) : e.shipH1(esc(first)))}
+${p(e.shipP(esc(o.number)))}
 ${o.tracking_number ? (() => {
     const nums = o.tracking_number.split(/[,+;\s]+/).filter(Boolean);
     const multi = nums.length > 1;
-    return p(`${multi ? "Votre commande est envoyée en <strong>plusieurs colis</strong> (la batterie voyage séparément).<br>Numéros de suivi :" : "Numéro de suivi :"} ${nums.map((n) => `<strong style="font-size:17px;letter-spacing:.04em">${esc(n)}</strong>`).join(multi ? "<br>" : "")}${o.carrier ? `<br><span style="color:#7a5a68">Transporteur : ${esc(o.carrier)}</span>` : ""}`);
+    return p(`${multi ? e.multi : e.single} ${nums.map((n) => `<strong style="font-size:17px;letter-spacing:.04em">${esc(n)}</strong>`).join(multi ? "<br>" : "")}${o.carrier ? `<br><span style="color:#7a5a68">${e.carrier}: ${esc(o.carrier)}</span>` : ""}`);
   })() : ""}
-${btn(url, "Suivre mon colis")}
-${p(`<span style="font-size:13px;color:#7a5a68">Le suivi peut mettre 24 à 48 h à s'activer.</span>`)}
-<h2 style="margin:22px 0 6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#7a5a68">Adresse de livraison</h2>
+${btn(url, e.followBtn)}
+${p(`<span style="font-size:13px;color:#7a5a68">${e.activates}</span>`)}
+<h2 style="margin:22px 0 6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#7a5a68">${e.address}</h2>
 ${p(addressBlock(o))}`;
-  return { subject: `Votre commande ${o.number} est expédiée · Princesse Cosy`, html: layout("Commande expédiée", body, `Votre peignoir est en route${o.tracking_number ? ` · suivi ${o.tracking_number}` : ""}.`) };
+  return { subject: e.shipSubject(o.number), html: layout(e.shipTitle, body, e.shipPre(o.tracking_number || ""), l) };
 }
 
 export function adminNewOrderEmail(o: OrderRow) {
   const body = `
 ${h1(`Nouvelle commande ${esc(o.number)}`)}
-${p(`<strong>${esc(o.name || "")}</strong> · ${esc(o.email)}${o.phone ? " · " + esc(o.phone) : ""}`)}
-${itemsTable(o)}
+${p(`<strong>${esc(o.name || "")}</strong> · ${esc(o.email)}${o.phone ? " · " + esc(o.phone) : ""}${o.lang === "es" ? " · <strong>site ES</strong>" : ""}`)}
+${itemsTable(o, "fr")}
 <h2 style="margin:22px 0 6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#7a5a68">Adresse</h2>
 ${p(addressBlock(o))}
 ${btn(`${SITE}/admin/commandes/${o.id}`, "Ouvrir dans le dashboard")}`;

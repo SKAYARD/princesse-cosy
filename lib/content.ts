@@ -67,3 +67,13 @@ export const FAQ = [
   { q: "Quelle taille choisir ?", a: "Taille unique. La coupe est ample et oversize, avec beaucoup de place par-dessus un pyjama. Voir le <a href='/tailles'>guide des tailles</a>." },
   { q: "Comment vous contacter ?", a: "Écrivez-nous depuis la <a href='/contact'>page Contact</a> : une vraie personne vous répond sous un jour ouvré." },
 ];
+
+import type { Lang } from "./i18n";
+import { COUNTDOWN_LABEL_ES, FAQ_ES, QUOTES_ES, REVIEWS_ES, REVIEW_STATS_ES, STEPS_ES } from "./content-es";
+
+/** Contenu éditorial dans la langue demandée. */
+export function getContent(lang: Lang) {
+  return lang === "es"
+    ? { STEPS: STEPS_ES, REVIEWS: REVIEWS_ES, QUOTES: QUOTES_ES, REVIEW_STATS: REVIEW_STATS_ES, COUNTDOWN_LABEL: COUNTDOWN_LABEL_ES, FAQ: FAQ_ES }
+    : { STEPS, REVIEWS, QUOTES, REVIEW_STATS, COUNTDOWN_LABEL, FAQ };
+}
