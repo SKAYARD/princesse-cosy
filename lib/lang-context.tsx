@@ -8,7 +8,6 @@ const C = createContext<Lang>(DEFAULT_LANG);
 export function LangProvider({ lang, children }: { lang: Lang; children: ReactNode }) {
   useEffect(() => {
     document.documentElement.lang = lang;
-    try { document.cookie = `pc_lang=${lang}; path=/; max-age=31536000; samesite=lax`; } catch {}
   }, [lang]);
   return <C.Provider value={lang}>{children}</C.Provider>;
 }

@@ -2,15 +2,16 @@
 import { usePathname } from "next/navigation";
 import { href, type Lang } from "@/lib/i18n";
 
-/** Bascule FR ⇄ ES en gardant la page en cours. */
+/** Menu déroulant de langue (FR / ES) qui garde la page en cours. */
 export function LangSwitch({ lang }: { lang: Lang }) {
   const path = usePathname() || "/";
   const base = lang === "es" ? path.replace(/^\/es(?=\/|$)/, "") || "/" : path;
-  const other: Lang = lang === "es" ? "fr" : "es";
-  const target = href(base, other);
   return (
-    <a className="lg" href={target} hrefLang={other} lang={other} aria-label={other === "es" ? "Español" : "Français"} onClick={() => { try { document.cookie = `pc_lang=${other}; path=/; max-age=31536000; samesite=lax`; } catch {} }}>
-      {other === "es" ? "ES" : "FR"}
-    </a>
+    <span className="lg">
+      <select value={lang} aria-label="Langue / Idioma" onChange={(e) => { location.href = href(base, e.target.value as Lang); }}>
+        <option value="fr">🇫🇷 Français</option>
+        <option value="es">🇪🇸 Español</option>
+      </select>
+    </span>
   );
 }
