@@ -2,6 +2,11 @@
 import { createContext, useContext, useEffect, type ReactNode } from "react";
 import { DEFAULT_LANG, DICT, href as mkHref, type Dict, type Lang } from "./i18n";
 
+/** Mémorise le choix explicite de langue (prioritaire sur la détection par pays). */
+export function rememberLang(lang: Lang) {
+  try { document.cookie = `pc_lang=${lang}; path=/; max-age=31536000; samesite=lax`; } catch {}
+}
+
 const C = createContext<Lang>(DEFAULT_LANG);
 
 /** Langue des composants client d'une arborescence (layout (fr) ou /es). */
