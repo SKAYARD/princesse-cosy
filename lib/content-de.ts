@@ -2,11 +2,11 @@
 import type { Review } from "./content";
 
 export const STEPS_DE = [
-  { image: "/img/etape-1.webp", kicker: "SCHRITT 1", title: "Einstecken", text: "Verbinde das Kabel mit der Steckdose oder mit einer Powerbank für kabellose Wärme und steck sie in die Tasche." },
-  { image: "/img/etape-2.webp", kicker: "SCHRITT 2", title: "Wärme wählen", text: "Drücke hoch oder runter für 30, 40 oder 50 °C. Ein einziger Knopf zum Ein- und Ausschalten." },
-  { image: "/img/etape-3.webp", kicker: "SCHRITT 3", title: "Spür die Wärme", text: "Eine große Heizzone im Inneren des Bademantels wärmt deinen Rücken in etwa 60 Sekunden. Schalte aus, wann du willst." },
-  { image: "/img/lavage-1.webp", kicker: "WASCHEN 1", title: "Erst abstecken", text: "Nimm Fernbedienung und Kabel (und die Powerbank) vor dem Waschen aus der Tasche." },
-  { image: "/img/lavage-2.webp", kicker: "WASCHEN 2", title: "Direkt in die Maschine", text: "Schonwaschgang, kein Bügeln, läuft nicht ein. Kommt genauso weich wieder raus." },
+  { image: "/img/de/etape-1.webp", kicker: "SCHRITT 1", title: "Einstecken", text: "Verbinde das Kabel mit der Steckdose oder mit einer Powerbank für kabellose Wärme und steck sie in die Tasche." },
+  { image: "/img/de/etape-2.webp", kicker: "SCHRITT 2", title: "Wärme wählen", text: "Drücke hoch oder runter für 30, 40 oder 50 °C. Ein einziger Knopf zum Ein- und Ausschalten." },
+  { image: "/img/de/etape-3.webp", kicker: "SCHRITT 3", title: "Spür die Wärme", text: "Eine große Heizzone im Inneren des Bademantels wärmt deinen Rücken in etwa 60 Sekunden. Schalte aus, wann du willst." },
+  { image: "/img/de/lavage-1.webp", kicker: "WASCHEN 1", title: "Erst abstecken", text: "Nimm Fernbedienung und Kabel (und die Powerbank) vor dem Waschen aus der Tasche." },
+  { image: "/img/de/lavage-2.webp", kicker: "WASCHEN 2", title: "Direkt in die Maschine", text: "Schonwaschgang, kein Bügeln, läuft nicht ein. Kommt genauso weich wieder raus." },
 ];
 
 export const REVIEWS_DE: Review[] = [

@@ -2,11 +2,11 @@
 import type { Review } from "./content";
 
 export const STEPS_IT = [
-  { image: "/img/etape-1.webp", kicker: "PASSAGGIO 1", title: "Collega", text: "Collega il cavo alla presa di corrente, o a un power bank per essere senza fili, e infilalo nella tasca." },
-  { image: "/img/etape-2.webp", kicker: "PASSAGGIO 2", title: "Scegli il calore", text: "Premi su o giù per 30, 40 o 50 °C. Un solo pulsante per accendere e spegnere." },
-  { image: "/img/etape-3.webp", kicker: "PASSAGGIO 3", title: "Senti salire il calore", text: "Una grande zona riscaldante all'interno dell'accappatoio scalda la tua schiena in circa 60 secondi. Spegni quando vuoi." },
-  { image: "/img/lavage-1.webp", kicker: "LAVAGGIO 1", title: "Prima scollega", text: "Togli il telecomando e il cavo (e il power bank) dalla tasca prima del lavaggio." },
-  { image: "/img/lavage-2.webp", kicker: "LAVAGGIO 2", title: "Direttamente in lavatrice", text: "Ciclo delicato, niente stiratura, non si restringe. Esce morbido come prima." },
+  { image: "/img/it/etape-1.webp", kicker: "PASSAGGIO 1", title: "Collega", text: "Collega il cavo alla presa di corrente, o a un power bank per essere senza fili, e infilalo nella tasca." },
+  { image: "/img/it/etape-2.webp", kicker: "PASSAGGIO 2", title: "Scegli il calore", text: "Premi su o giù per 30, 40 o 50 °C. Un solo pulsante per accendere e spegnere." },
+  { image: "/img/it/etape-3.webp", kicker: "PASSAGGIO 3", title: "Senti salire il calore", text: "Una grande zona riscaldante all'interno dell'accappatoio scalda la tua schiena in circa 60 secondi. Spegni quando vuoi." },
+  { image: "/img/it/lavage-1.webp", kicker: "LAVAGGIO 1", title: "Prima scollega", text: "Togli il telecomando e il cavo (e il power bank) dalla tasca prima del lavaggio." },
+  { image: "/img/it/lavage-2.webp", kicker: "LAVAGGIO 2", title: "Direttamente in lavatrice", text: "Ciclo delicato, niente stiratura, non si restringe. Esce morbido come prima." },
 ];
 
 export const REVIEWS_IT: Review[] = [

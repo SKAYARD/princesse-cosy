@@ -19,6 +19,13 @@ export function href(path: string, lang: Lang): string {
 }
 /** Langue d'un chemin : "/es/suivi" → "es". */
 export function langOf(pathname: string): Lang { const m = pathname.match(/^\/(es|it|de|en)(\/|$|\?)/); return (m ? m[1] : "fr") as Lang; }
+/** Images contenant du texte : une version traduite existe dans /img/<lang>/. */
+const LOCALIZED_IMAGES = new Set(["peignoir-blanche-neige","peignoir-tiana","peignoir-cendrillon","peignoir-belle","peignoir-raiponce","info-chaleur","info-interieur","info-boite","etape-1","etape-2","etape-3","lavage-1","lavage-2"]);
+export function img(path: string, lang: Lang): string {
+  if (lang === "fr") return path;
+  const m = path.match(/^\/img\/([a-z0-9-]+)\.webp$/);
+  return m && LOCALIZED_IMAGES.has(m[1]) ? `/img/${lang}/${m[1]}.webp` : path;
+}
 export const LOCALE: Record<Lang, string> = { fr: "fr-FR", es: "es-ES", it: "it-IT", de: "de-DE", en: "en-GB" };
 export const DEFAULT_COUNTRY: Record<Lang, string> = { fr: "FR", es: "ES", it: "IT", de: "DE", en: "GB" };
 

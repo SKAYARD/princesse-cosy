@@ -2,11 +2,11 @@
 import type { Review } from "./content";
 
 export const STEPS_EN = [
-  { image: "/img/etape-1.webp", kicker: "STEP 1", title: "Plug in", text: "Connect the cable to a wall outlet, or to a power bank to go cordless, and slip it into the pocket." },
-  { image: "/img/etape-2.webp", kicker: "STEP 2", title: "Pick your heat", text: "Press up or down for 30, 40 or 50 °C. One button to switch on and off." },
-  { image: "/img/etape-3.webp", kicker: "STEP 3", title: "Feel the warmth rise", text: "A large heating zone inside the robe warms your back in about 60 seconds. Switch off whenever you like." },
-  { image: "/img/lavage-1.webp", kicker: "WASH 1", title: "Unplug first", text: "Take the remote and cable (and the power bank) out of the pocket before washing." },
-  { image: "/img/lavage-2.webp", kicker: "WASH 2", title: "Straight in the machine", text: "Delicate cycle, no ironing, doesn't shrink. Comes out just as soft." },
+  { image: "/img/en/etape-1.webp", kicker: "STEP 1", title: "Plug in", text: "Connect the cable to a wall outlet, or to a power bank to go cordless, and slip it into the pocket." },
+  { image: "/img/en/etape-2.webp", kicker: "STEP 2", title: "Pick your heat", text: "Press up or down for 30, 40 or 50 °C. One button to switch on and off." },
+  { image: "/img/en/etape-3.webp", kicker: "STEP 3", title: "Feel the warmth rise", text: "A large heating zone inside the robe warms your back in about 60 seconds. Switch off whenever you like." },
+  { image: "/img/en/lavage-1.webp", kicker: "WASH 1", title: "Unplug first", text: "Take the remote and cable (and the power bank) out of the pocket before washing." },
+  { image: "/img/en/lavage-2.webp", kicker: "WASH 2", title: "Straight in the machine", text: "Delicate cycle, no ironing, doesn't shrink. Comes out just as soft." },
 ];
 
 export const REVIEWS_EN: Review[] = [

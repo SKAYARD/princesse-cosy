@@ -2,11 +2,11 @@
 import type { Review } from "./content";
 
 export const STEPS_ES = [
-  { image: "/img/etape-1.webp", kicker: "PASO 1", title: "Enchufa", text: "Conecta el cable a la corriente, o a una batería para ir sin cables, y guárdala en el bolsillo." },
-  { image: "/img/etape-2.webp", kicker: "PASO 2", title: "Elige el calor", text: "Pulsa arriba o abajo para 30, 40 o 50 °C. Un solo botón para encender y apagar." },
-  { image: "/img/etape-3.webp", kicker: "PASO 3", title: "Siente cómo sube el calor", text: "Una gran zona calefactable en el interior del albornoz calienta tu espalda en unos 60 segundos. Apágalo cuando quieras." },
-  { image: "/img/lavage-1.webp", kicker: "LAVADO 1", title: "Desenchufa primero", text: "Saca el mando y el cable (y la batería) del bolsillo antes de lavarlo." },
-  { image: "/img/lavage-2.webp", kicker: "LAVADO 2", title: "Directo a la lavadora", text: "Ciclo delicado, sin planchar, no encoge. Sale igual de suave." },
+  { image: "/img/es/etape-1.webp", kicker: "PASO 1", title: "Enchufa", text: "Conecta el cable a la corriente, o a una batería para ir sin cables, y guárdala en el bolsillo." },
+  { image: "/img/es/etape-2.webp", kicker: "PASO 2", title: "Elige el calor", text: "Pulsa arriba o abajo para 30, 40 o 50 °C. Un solo botón para encender y apagar." },
+  { image: "/img/es/etape-3.webp", kicker: "PASO 3", title: "Siente cómo sube el calor", text: "Una gran zona calefactable en el interior del albornoz calienta tu espalda en unos 60 segundos. Apágalo cuando quieras." },
+  { image: "/img/es/lavage-1.webp", kicker: "LAVADO 1", title: "Desenchufa primero", text: "Saca el mando y el cable (y la batería) del bolsillo antes de lavarlo." },
+  { image: "/img/es/lavage-2.webp", kicker: "LAVADO 2", title: "Directo a la lavadora", text: "Ciclo delicado, sin planchar, no encoge. Sale igual de suave." },
 ];
 
 export const REVIEWS_ES: Review[] = [

@@ -4,7 +4,7 @@ import { useCart } from "@/lib/cart-store";
 import { BUNDLE_DISCOUNT, GALLERY_EXTRA, GIFTS, POWERBANK_PRICE, ROBE_PRICE, ROBES, euros, type RobeId } from "@/lib/catalog";
 import { getContent } from "@/lib/content";
 import { useLang } from "@/lib/lang-context";
-import { robeName } from "@/lib/i18n";
+import { img, robeName } from "@/lib/i18n";
 import { Header } from "./Header";
 import { Reels } from "./Reels";
 import { Reviews } from "./Reviews";
@@ -25,7 +25,7 @@ export function Landing() {
   const { lang, t } = useLang();
   const { COUNTDOWN_LABEL, FAQ, REVIEW_STATS, STEPS } = getContent(lang);
   const rn = (id: string) => robeName(id, lang);
-  const GALLERY = useMemo(() => [...ROBES.map((r) => ({ src: r.image, label: robeName(r.id, lang), robe: r.id as RobeId | null })), ...GALLERY_EXTRA.map((g, i) => ({ src: g.image, label: GALLERY_EXTRA_I18N[lang]?.[i] ?? g.label, robe: null as RobeId | null }))], [lang]);
+  const GALLERY = useMemo(() => [...ROBES.map((r) => ({ src: img(r.image, lang), label: robeName(r.id, lang), robe: r.id as RobeId | null })), ...GALLERY_EXTRA.map((g, i) => ({ src: img(g.image, lang), label: GALLERY_EXTRA_I18N[lang]?.[i] ?? g.label, robe: null as RobeId | null }))], [lang]);
   const [q, setQ] = useState(1);
   const [mods, setMods] = useState<number[]>([0]);
   const [pbs, setPbs] = useState<boolean[]>([false]);
