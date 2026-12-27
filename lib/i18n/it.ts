@@ -34,7 +34,7 @@ export const IT: Dict = {
   giftMask: "Mascherina per dormire in seta", giftSocks: "Calze riscaldate",
   addToCart: "Aggiungi al carrello",
   shipNote: "Alta richiesta: questo lotto arriva a casa tua entro 2 settimane",
-  trust: "Spedizione gratuita · Resi entro 30 giorni · Pagamento sicuro",
+  trust: "Spedizione gratuita · Resi entro 14 giorni · Pagamento sicuro",
   reelsTitle: "Visto sui social", reelsSub: "Guardale provare il loro accappatoio Princesse Cosy.",
   prevVideos: "Video precedenti", nextVideos: "Video successivi", reelLabel: (i: number) => `Accappatoio Princesse Cosy indossato, video ${i}`,
   howEyebrow: "Come funziona", howTitle: ["Caldo in 3 passaggi.", "Lavabile in 2."], howSub: "Scorri: tutto quello che c'è da sapere in meno di un minuto.",
@@ -103,7 +103,7 @@ export const IT: Dict = {
   name: "Nome", emailReq: "E-mail *", orderOpt: "Numero d'ordine (se ne hai uno)", message: "Messaggio *", sending: "Invio…", send: "Invia il messaggio",
   error: "Errore",
   metaTitle: "Princesse Cosy — Accappatoio riscaldato da principessa",
-  metaDesc: "L'accappatoio riscaldato Princesse Cosy: caldo in 60 secondi, 3 livelli di calore, telecomando e alimentatore inclusi. Spedizione gratuita, resi entro 30 giorni.",
+  metaDesc: "L'accappatoio riscaldato Princesse Cosy: caldo in 60 secondi, 3 livelli di calore, telecomando e alimentatore inclusi. Spedizione gratuita, resi entro 14 giorni.",
   ogDesc: "Caldo in 60 secondi. Modelli da fiaba, avvolti in sherpa riscaldato.",
   payTitle: "Pagamento · Princesse Cosy",
 };

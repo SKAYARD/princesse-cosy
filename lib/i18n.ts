@@ -110,7 +110,7 @@ const FR = {
   giftMask: "Masque de nuit en soie", giftSocks: "Chaussettes chauffantes",
   addToCart: "Ajouter au panier",
   shipNote: "Forte demande : ce lot arrive chez vous sous 2 semaines",
-  trust: "Livraison offerte · Retours 30 jours · Paiement sécurisé",
+  trust: "Livraison offerte · Retours 14 jours · Paiement sécurisé",
   reelsTitle: "Vu sur les réseaux", reelsSub: "Regardez-les essayer leur peignoir Princesse Cosy.",
   prevVideos: "Vidéos précédentes", nextVideos: "Vidéos suivantes", reelLabel: (i: number) => `Peignoir Princesse Cosy porté, vidéo ${i}`,
   howEyebrow: "Comment ça marche", howTitle: ["Chaud en 3 étapes.", "Lavable en 2."], howSub: "Faites défiler : tout ce qu'il faut savoir en moins d'une minute.",
@@ -186,7 +186,7 @@ const FR = {
   error: "Erreur",
   // Méta
   metaTitle: "Princesse Cosy — Peignoir chauffant de princesse",
-  metaDesc: "Le peignoir chauffant Princesse Cosy : chaud en 60 secondes, 3 niveaux de chauffe, télécommande et prise incluses. Livraison offerte, retours 30 jours.",
+  metaDesc: "Le peignoir chauffant Princesse Cosy : chaud en 60 secondes, 3 niveaux de chauffe, télécommande et prise incluses. Livraison offerte, retours 14 jours.",
   ogDesc: "Chaud en 60 secondes. Des modèles de conte, enveloppés de sherpa chauffante.",
   payTitle: "Paiement · Princesse Cosy",
 };

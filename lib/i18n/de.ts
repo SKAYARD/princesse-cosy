@@ -34,7 +34,7 @@ export const DE: Dict = {
   giftMask: "Schlafmaske aus Seide", giftSocks: "Beheizbare Socken",
   addToCart: "In den Warenkorb",
   shipNote: "Hohe Nachfrage: Dieses Los kommt innerhalb von 2 Wochen bei dir an",
-  trust: "Kostenloser Versand · 30 Tage Rückgabe · Sichere Zahlung",
+  trust: "Kostenloser Versand · 14 Tage Rückgabe · Sichere Zahlung",
   reelsTitle: "Gesehen in den sozialen Medien", reelsSub: "Sieh zu, wie sie ihren Princesse-Cosy-Bademantel anprobieren.",
   prevVideos: "Vorherige Videos", nextVideos: "Nächste Videos", reelLabel: (i: number) => `Princesse-Cosy-Bademantel getragen, Video ${i}`,
   howEyebrow: "So funktioniert's", howTitle: ["Warm in 3 Schritten.", "Waschbar in 2."], howSub: "Wische weiter: alles Wichtige in weniger als einer Minute.",
@@ -103,7 +103,7 @@ export const DE: Dict = {
   name: "Name", emailReq: "E-Mail *", orderOpt: "Bestellnummer (falls vorhanden)", message: "Nachricht *", sending: "Wird gesendet…", send: "Nachricht senden",
   error: "Fehler",
   metaTitle: "Princesse Cosy — Beheizbarer Prinzessinnen-Bademantel",
-  metaDesc: "Der beheizbare Bademantel Princesse Cosy: warm in 60 Sekunden, 3 Wärmestufen, Fernbedienung und Netzteil inklusive. Kostenloser Versand, 30 Tage Rückgabe.",
+  metaDesc: "Der beheizbare Bademantel Princesse Cosy: warm in 60 Sekunden, 3 Wärmestufen, Fernbedienung und Netzteil inklusive. Kostenloser Versand, 14 Tage Rückgabe.",
   ogDesc: "Warm in 60 Sekunden. Märchenmodelle, eingehüllt in beheizbaren Sherpa.",
   payTitle: "Zahlung · Princesse Cosy",
 };

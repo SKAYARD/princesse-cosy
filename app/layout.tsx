@@ -8,7 +8,7 @@ const SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.princessecosy.com
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),
   title: { default: "Princesse Cosy — Peignoir chauffant de princesse", template: "%s · Princesse Cosy" },
-  description: "Le peignoir chauffant Princesse Cosy : chaud en 60 secondes, 3 niveaux de chauffe, télécommande et prise incluses. Livraison offerte, retours 30 jours.",
+  description: "Le peignoir chauffant Princesse Cosy : chaud en 60 secondes, 3 niveaux de chauffe, télécommande et prise incluses. Livraison offerte, retours 14 jours.",
   icons: { icon: "/favicon.png" },
   alternates: { canonical: "/", languages: { fr: "/", es: "/es" } },
   openGraph: { type: "website", locale: "fr_FR", siteName: "Princesse Cosy", title: "Princesse Cosy — Peignoir chauffant de princesse", description: "Chaud en 60 secondes. Des modèles de conte, enveloppés de sherpa chauffante.", images: ["/img/peignoir-blanche-neige.webp"] },

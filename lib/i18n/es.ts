@@ -34,7 +34,7 @@ export const ES: Dict = {
   giftMask: "Antifaz de seda para dormir", giftSocks: "Calcetines calefactables",
   addToCart: "Añadir a la cesta",
   shipNote: "Alta demanda: este lote llega a tu casa en 2 semanas",
-  trust: "Envío gratis · Devoluciones 30 días · Pago seguro",
+  trust: "Envío gratis · Devoluciones 14 días · Pago seguro",
   reelsTitle: "Visto en redes", reelsSub: "Míralas probarse su albornoz Princesse Cosy.",
   prevVideos: "Vídeos anteriores", nextVideos: "Vídeos siguientes", reelLabel: (i: number) => `Albornoz Princesse Cosy puesto, vídeo ${i}`,
   howEyebrow: "Cómo funciona", howTitle: ["Caliente en 3 pasos.", "Lavable en 2."], howSub: "Desliza: todo lo que necesitas saber en menos de un minuto.",
@@ -103,7 +103,7 @@ export const ES: Dict = {
   name: "Nombre", emailReq: "Correo electrónico *", orderOpt: "Número de pedido (si tienes uno)", message: "Mensaje *", sending: "Enviando…", send: "Enviar el mensaje",
   error: "Error",
   metaTitle: "Princesse Cosy — Albornoz calefactable de princesa",
-  metaDesc: "El albornoz calefactable Princesse Cosy: caliente en 60 segundos, 3 niveles de calor, mando y adaptador incluidos. Envío gratis, devoluciones 30 días.",
+  metaDesc: "El albornoz calefactable Princesse Cosy: caliente en 60 segundos, 3 niveles de calor, mando y adaptador incluidos. Envío gratis, devoluciones 14 días.",
   ogDesc: "Caliente en 60 segundos. Modelos de cuento, envueltos en sherpa calefactable.",
   payTitle: "Pago · Princesse Cosy",
 };

@@ -34,7 +34,7 @@ export const EN: Dict = {
   giftMask: "Silk sleep mask", giftSocks: "Heated socks",
   addToCart: "Add to cart",
   shipNote: "High demand: this batch reaches you within 2 weeks",
-  trust: "Free shipping · 30-day returns · Secure payment",
+  trust: "Free shipping · 14-day returns · Secure payment",
   reelsTitle: "As seen on social media", reelsSub: "Watch them try on their Princesse Cosy robe.",
   prevVideos: "Previous videos", nextVideos: "Next videos", reelLabel: (i: number) => `Princesse Cosy robe worn, video ${i}`,
   howEyebrow: "How it works", howTitle: ["Warm in 3 steps.", "Washable in 2."], howSub: "Swipe through: everything you need to know in under a minute.",
@@ -103,7 +103,7 @@ export const EN: Dict = {
   name: "Name", emailReq: "Email *", orderOpt: "Order number (if you have one)", message: "Message *", sending: "Sending…", send: "Send message",
   error: "Error",
   metaTitle: "Princesse Cosy — Heated princess robe",
-  metaDesc: "The Princesse Cosy heated robe: warm in 60 seconds, 3 heat levels, remote and adapter included. Free shipping, 30-day returns.",
+  metaDesc: "The Princesse Cosy heated robe: warm in 60 seconds, 3 heat levels, remote and adapter included. Free shipping, 14-day returns.",
   ogDesc: "Warm in 60 seconds. Fairy-tale designs, wrapped in heated sherpa.",
   payTitle: "Payment · Princesse Cosy",
 };
