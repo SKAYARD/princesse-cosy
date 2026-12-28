@@ -28,6 +28,7 @@ export async function POST(req: NextRequest) {
   try { cart = normalizeCart(body.cart); } catch (e) { return NextResponse.json({ error: (e as Error).message || "Panier invalide" }, { status: 400 }); }
   const priced = priceCart(cart);
   const lang = isLang(body.lang) ? body.lang : "fr";
+  const site = siteFromRequest(req);
 
   const email = clean(body.email).toLowerCase();
   const name = clean(body.name);
@@ -71,7 +72,7 @@ export async function POST(req: NextRequest) {
         bundle: String(priced.bundle),
         discount: String(priced.discount),
         subtotal: String(priced.subtotal),
-        email, name, phone, lang,
+        email, name, phone, lang, site,
         shipping: JSON.stringify(shipping),
       },
     });
@@ -80,4 +81,10 @@ export async function POST(req: NextRequest) {
     console.error("payment-intent create", (e as Error).message);
     return NextResponse.json({ error: "Impossible de démarrer le paiement. Réessayez dans un instant." }, { status: 500 });
   }
+}
+
+const KNOWN_SITES = ["https://www.princessecosy.fr", "https://www.princessecosy.com", "https://princesse-cosy.vercel.app"];
+function siteFromRequest(req: Request): string {
+  const o = (req.headers.get("origin") || "").replace(/\/$/, "");
+  return KNOWN_SITES.includes(o) ? o : "";
 }

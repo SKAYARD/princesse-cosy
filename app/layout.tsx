@@ -3,7 +3,9 @@ import type { ReactNode } from "react";
 import "./globals.css";
 import { CartProvider } from "@/lib/cart-store";
 
-const SITE = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.princessecosy.com").replace(/\/$/, "");
+import { PRIMARY_SITE } from "@/lib/site";
+
+const SITE = PRIMARY_SITE;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE),

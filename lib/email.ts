@@ -1,3 +1,4 @@
+import { PRIMARY_SITE } from "@/lib/site";
 import { Resend } from "resend";
 import { euros, CONTACT_EMAIL, SITE_NAME } from "./catalog";
 import type { OrderRow } from "./db";
@@ -35,7 +36,8 @@ const E = {
 
 const FROM = process.env.EMAIL_FROM || "Princesse Cosy <contact@princessecosy.com>";
 const ADMIN = process.env.EMAIL_ADMIN || CONTACT_EMAIL;
-const SITE = process.env.NEXT_PUBLIC_SITE_URL || "https://www.princessecosy.com";
+const SITE = PRIMARY_SITE;
+const siteOf = (o: { site?: string | null }) => (o.site && /^https:\/\/[a-z0-9.-]+$/i.test(o.site) ? o.site : SITE);
 
 function resend() {
   const key = process.env.RESEND_API_KEY;
@@ -72,8 +74,8 @@ ${o.discount > 0 ? `<tr><td style="padding:2px 0;font-size:13px;color:#a1245b">$
   return `<table width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse">${rows}${tot}</table>`;
 }
 
-function layout(title: string, body: string, preheader = "", l: Lang = "fr"): string {
-  const e = E[l], p = P(l);
+function layout(title: string, body: string, preheader = "", l: Lang = "fr", site = SITE): string {
+  const e = E[l], p = P(l), SITE = site;
   return `<!doctype html><html lang="${l}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${esc(title)}</title></head>
 <body style="margin:0;padding:0;background:#fffbf7;font-family:Figtree,Helvetica,Arial,sans-serif;color:#3d1430">
 <span style="display:none;font-size:1px;color:#fffbf7;max-height:0;overflow:hidden">${esc(preheader)}</span>
@@ -109,14 +111,14 @@ ${p(e.preparing)}
 ${itemsTable(o)}
 <h2 style="margin:22px 0 6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#7a5a68">${e.address}</h2>
 ${p(addressBlock(o))}
-${btn(`${SITE}${P(l)}/suivi?commande=${encodeURIComponent(o.number)}&email=${encodeURIComponent(o.email)}`, e.track)}`;
-  return { subject: e.confirmSubject(o.number), html: layout(e.confirmTitle, body, e.confirmPre(o.number), l) };
+${btn(`${siteOf(o)}${P(l)}/suivi?commande=${encodeURIComponent(o.number)}&email=${encodeURIComponent(o.email)}`, e.track)}`;
+  return { subject: e.confirmSubject(o.number), html: layout(e.confirmTitle, body, e.confirmPre(o.number), l, siteOf(o)) };
 }
 
 export function shippedEmail(o: OrderRow) {
   const first = (o.name || "").split(" ")[0];
   const l = L(o), e = E[l];
-  const url = (o.tracking_url || (o.tracking_number ? `https://t.17track.net/fr#nums=${encodeURIComponent(o.tracking_number)}` : `${SITE}${P(l)}/suivi`)).replace("t.17track.net/fr", `t.17track.net/${e.trackLocale}`);
+  const url = (o.tracking_url || (o.tracking_number ? `https://t.17track.net/fr#nums=${encodeURIComponent(o.tracking_number)}` : `${siteOf(o)}${P(l)}/suivi`)).replace("t.17track.net/fr", `t.17track.net/${e.trackLocale}`);
   const body = `
 ${h1(l === "es" ? "¡" + e.shipH1(esc(first)) : e.shipH1(esc(first)))}
 ${p(e.shipP(esc(o.number)))}
@@ -129,7 +131,7 @@ ${btn(url, e.followBtn)}
 ${p(`<span style="font-size:13px;color:#7a5a68">${e.activates}</span>`)}
 <h2 style="margin:22px 0 6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#7a5a68">${e.address}</h2>
 ${p(addressBlock(o))}`;
-  return { subject: e.shipSubject(o.number), html: layout(e.shipTitle, body, e.shipPre(o.tracking_number || ""), l) };
+  return { subject: e.shipSubject(o.number), html: layout(e.shipTitle, body, e.shipPre(o.tracking_number || ""), l, siteOf(o)) };
 }
 
 export function adminNewOrderEmail(o: OrderRow) {
