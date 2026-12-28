@@ -85,7 +85,7 @@ export function Landing() {
 
   return (
     <div className="pcz" id="pcz-top">
-      <div className="cd" id="pcz-cd"><span>{COUNTDOWN_LABEL}</span></div>
+      <div className="cd" id="pcz-cd"><b>{COUNTDOWN_LABEL}</b></div>
       <Header landing lang={lang} />
 
       <div className="top">
