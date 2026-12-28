@@ -56,7 +56,7 @@ export const REVIEW_STATS = {
   sub: "Photos envoyées par nos clientes. Touchez une photo pour l'agrandir.",
 };
 
-export const COUNTDOWN_LABEL = "✨ Soldes du Nouvel An · -40 % ✨";
+export const COUNTDOWN_LABEL = "✨ Soldes du Nouvel An · -35 % ✨";
 
 export const FAQ = [
   { q: "Tout est-il inclus ?", a: "Oui. Chaque peignoir est complet : zones chauffantes, télécommande 3 niveaux et prise secteur incluses. Il chauffe donc sur n'importe quelle prise. Choisissez « Avec batterie » pour recevoir en plus une batterie 10 000 mAh et le porter chauffé partout, jusqu'à 6 h par charge." },

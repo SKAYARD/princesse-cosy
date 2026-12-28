@@ -48,7 +48,7 @@ export const QUOTES_EN = [
 ];
 
 export const REVIEW_STATS_EN = { avg: "4.9", total: "3,214", bars: [91, 7, 1, 1, 0], sub: "Photos sent by our customers. Tap a photo to enlarge it." };
-export const COUNTDOWN_LABEL_EN = "✨ New Year's Sale · 40% off ✨";
+export const COUNTDOWN_LABEL_EN = "✨ New Year's Sale · 35% off ✨";
 
 export const FAQ_EN = [
   { q: "Is everything included?", a: "Yes. Every robe is complete: heating zones, 3-level remote and power adapter included. So it heats from any outlet. Choose \"With power bank\" to also receive a 10,000 mAh power bank and wear it warm anywhere, up to 6 hours per charge." },
