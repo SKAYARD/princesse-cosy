@@ -48,7 +48,7 @@ export const QUOTES_IT = [
 ];
 
 export const REVIEW_STATS_IT = { avg: "4,9", total: "3.214", bars: [91, 7, 1, 1, 0], sub: "Foto inviate dalle nostre clienti. Tocca una foto per ingrandirla." };
-export const COUNTDOWN_LABEL_IT = "L'offerta Magia d'Inverno termina tra";
+export const COUNTDOWN_LABEL_IT = "✨ Saldi di Capodanno · -40 % ✨";
 
 export const FAQ_IT = [
   { q: "È tutto incluso?", a: "Sì. Ogni accappatoio è completo: zone riscaldanti, telecomando a 3 livelli e alimentatore inclusi. Scalda quindi con qualsiasi presa. Scegli « Con batteria » per ricevere in più un power bank da 10 000 mAh e indossarlo caldo ovunque, fino a 6 ore per carica." },

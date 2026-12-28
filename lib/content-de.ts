@@ -48,7 +48,7 @@ export const QUOTES_DE = [
 ];
 
 export const REVIEW_STATS_DE = { avg: "4,9", total: "3.214", bars: [91, 7, 1, 1, 0], sub: "Fotos von unseren Kundinnen. Tippe auf ein Foto, um es zu vergrößern." };
-export const COUNTDOWN_LABEL_DE = "Das Winterzauber-Angebot endet in";
+export const COUNTDOWN_LABEL_DE = "✨ Neujahrs-Sale · -40 % ✨";
 
 export const FAQ_DE = [
   { q: "Ist alles inklusive?", a: "Ja. Jeder Bademantel ist komplett: Heizzonen, Fernbedienung mit 3 Stufen und Netzteil inklusive. Er wärmt also an jeder Steckdose. Wähle „Mit Powerbank“, um zusätzlich eine 10 000-mAh-Powerbank zu erhalten und ihn überall warm zu tragen, bis zu 6 Stunden pro Ladung." },

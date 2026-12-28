@@ -18,7 +18,6 @@ const GALLERY_EXTRA_I18N: Record<string, string[]> = {
 };
 
 function tot(n: number) { return n * ROBE_PRICE - (BUNDLE_DISCOUNT[n] ?? 0); }
-function z(x: number) { return (x < 10 ? "0" : "") + x; }
 
 export function Landing() {
   const { addSelection } = useCart();
@@ -32,7 +31,6 @@ export function Landing() {
   const [idx, setIdx] = useState(0);
   const [lb, setLb] = useState<string | null>(null);
   const [stick, setStick] = useState(false);
-  const [cd, setCd] = useState<{ d: string; h: string; m: string; s: string } | null>(null);
   const [stepIdx, setStepIdx] = useState(0);
   const car = useRef<HTMLDivElement>(null);
   const addBtn = useRef<HTMLButtonElement>(null);
@@ -43,19 +41,6 @@ export function Landing() {
   const total = tot(q) + POWERBANK_PRICE * nb;
   const unlocked = 1 + (q >= 2 ? 1 : 0) + (q >= 3 ? 1 : 0);
   const names = useMemo(() => { const n: string[] = []; mods.forEach((k) => { if (!n.includes(rn(ROBES[k].id))) n.push(rn(ROBES[k].id)); }); return n; }, [mods, lang]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  // Compte à rebours : cycle de 30 jours (base 1er janvier 2026 UTC), identique à Princess Comfort.
-  useEffect(() => {
-    const tick = () => {
-      const n = Date.now(), P = 30 * 864e5, B = Date.UTC(2026, 0, 1);
-      const e = B + Math.ceil((n - B + 1) / P) * P;
-      const d = Math.floor((e - n) / 1000);
-      setCd({ d: z(Math.floor(d / 86400)), h: z(Math.floor((d % 86400) / 3600)), m: z(Math.floor((d % 3600) / 60)), s: z(d % 60) });
-    };
-    tick();
-    const t = setInterval(tick, 1000);
-    return () => clearInterval(t);
-  }, []);
 
   // Barre collante quand le bouton principal sort de l'écran
   useEffect(() => {
@@ -100,9 +85,7 @@ export function Landing() {
 
   return (
     <div className="pcz" id="pcz-top">
-      {cd && (
-        <div className="cd" id="pcz-cd" role="timer"><span>{COUNTDOWN_LABEL}</span><span className="bx"><b><span>{cd.d}</span><small>{t.days}</small></b>:<b><span>{cd.h}</span><small>{t.hours}</small></b>:<b><span>{cd.m}</span><small>{t.min}</small></b>:<b><span>{cd.s}</span><small>{t.sec}</small></b></span></div>
-      )}
+      <div className="cd" id="pcz-cd"><span>{COUNTDOWN_LABEL}</span></div>
       <Header landing lang={lang} />
 
       <div className="top">

@@ -54,7 +54,7 @@ export const REVIEW_STATS_ES = {
   sub: "Fotos enviadas por nuestras clientas. Toca una foto para ampliarla.",
 };
 
-export const COUNTDOWN_LABEL_ES = "La oferta Magia de Invierno termina en";
+export const COUNTDOWN_LABEL_ES = "✨ Rebajas de Año Nuevo · -40 % ✨";
 
 export const FAQ_ES = [
   { q: "¿Está todo incluido?", a: "Sí. Cada albornoz viene completo: zonas calefactables, mando de 3 niveles y adaptador de corriente incluidos. Así calienta en cualquier enchufe. Elige « Con batería » para recibir además una batería de 10 000 mAh y llevarlo caliente a cualquier parte, hasta 6 h por carga." },
